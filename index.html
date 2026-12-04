@@ -65,6 +65,8 @@ details.q p{margin:8px 0 0;color:var(--mute)}
 dl{margin:10px 0 0}dt{font-weight:600;margin-top:12px}dd{margin:2px 0 0;color:var(--mute)}
 .notes{font-size:13px;color:var(--mute)}.notes li{margin:6px 0}
 @media(max-width:720px){.tiles{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}h1{font-size:23px}}
+select{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:6px 8px;font:inherit;font-size:13px}
+.bar .hint{display:flex;align-items:center;gap:8px}
 </style>
 </head>
 <body>
@@ -159,30 +161,39 @@ function list(){
  document.querySelectorAll('tbody tr').forEach(t=>t.onclick=()=>{location.hash=t.dataset.s});
  $('#gloss').style.display='';
 }
-function chart(r,win){
- const L=LIVE.reits[r.s],all=parse(L.ser),end=all[all.length-1];
- let pts;
- if(win==='si'){pts=all.map(x=>({d:x.d,t:x.t,p:x.p/r.issue*100,r:x.r}));}
- else{const e=new Date(end.t);const m={m6:[6,0],y1:[0,1],y3:[0,3],y5:[0,5]}[win];if(m[0])e.setUTCMonth(e.getUTCMonth()-m[0]);if(m[1])e.setUTCFullYear(e.getUTCFullYear()-m[1]);const sub=all.filter(x=>x.t>=e.getTime());const b=sub[0];pts=sub.map(x=>({d:x.d,t:x.t,p:x.p/b.p*100,r:x.r/b.r*100}));}
+function ser1(x){return parse(LIVE.reits[x.s].ser)}
+function atT(S,t){if(t<=S[0].t)return S[0];for(let i=1;i<S.length;i++){if(S[i].t>=t){const a=S[i-1],b=S[i],f=(t-a.t)/((b.t-a.t)||1);return{p:a.p+(b.p-a.p)*f,r:a.r+(b.r-a.r)*f}}}return S[S.length-1]}
+function chart(list,win){
+ const two=list.length>1,S=list.map(ser1),end=S[0][S[0].length-1].t;
+ let start;
+ if(win==='si')start=Math.max(...S.map(s=>s[0].t));
+ else{const e=new Date(end);const m={m6:[6,0],y1:[0,1],y3:[0,3],y5:[0,5]}[win];if(m[0])e.setUTCMonth(e.getUTCMonth()-m[0]);if(m[1])e.setUTCFullYear(e.getUTCFullYear()-m[1]);start=e.getTime()}
+ const ts=[...new Set([start].concat(...S.map(s=>s.filter(x=>x.t>=start).map(x=>x.t))))].sort((a,b)=>a-b);
+ const base=S.map(s=>atT(s,start));
+ const pts=ts.map(t=>{const d=new Date(t).toISOString().slice(0,10);let v;
+  if(two)v=S.map((s,i)=>atT(s,t).r/base[i].r*100);
+  else{const q=atT(S[0],t);v=win==='si'?[q.r,q.p/list[0].issue*100]:[q.r/base[0].r*100,q.p/base[0].p*100]}
+  return{t,d,v}});
+ const lines=two?[{i:0,c:'var(--tr)',w:2.5},{i:1,c:'var(--acc)',w:2.5}]:[{i:1,c:'var(--px)',w:2},{i:0,c:'var(--tr)',w:2.5}];
  const W=640,H=270,pl=44,pr=14,pt=12,pb=26;
- const lo=Math.min(...pts.map(x=>Math.min(x.p,x.r))),hi=Math.max(...pts.map(x=>Math.max(x.p,x.r)));
+ const all=pts.flatMap(x=>x.v);const lo=Math.min(...all),hi=Math.max(...all);
  const step=(hi-lo)>150?50:(hi-lo)>60?20:(hi-lo)>25?10:5;const y0=Math.floor(lo/step)*step,y1=Math.ceil(hi/step)*step;
  const t0=pts[0].t,t1=pts[pts.length-1].t;
  const X=t=>pl+(t-t0)/(t1-t0||1)*(W-pl-pr),Y=v=>pt+(1-(v-y0)/(y1-y0||1))*(H-pt-pb);
  let g='';for(let v=y0;v<=y1;v+=step){g+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="var(--line)"/><text x="'+(pl-6)+'" y="'+(Y(v)+4)+'" text-anchor="end" font-size="11" fill="var(--mute)">'+v+'</text>'}
  if(y0<100&&y1>100)g+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+Y(100)+'" y2="'+Y(100)+'" stroke="var(--mute)" stroke-dasharray="3 3"/>';
  for(let i=0;i<4;i++){const t=t0+(t1-t0)*i/3;const dd=new Date(t).toLocaleDateString('en-IN',{month:'short',year:'2-digit',timeZone:'UTC'});g+='<text x="'+X(t)+'" y="'+(H-6)+'" text-anchor="'+(i===0?'start':i===3?'end':'middle')+'" font-size="11" fill="var(--mute)">'+dd+'</text>'}
- const path=k=>pts.map((x,i)=>(i?'L':'M')+X(x.t).toFixed(1)+' '+Y(x[k]).toFixed(1)).join('');
  const last=pts[pts.length-1];
- const svg='<svg viewBox="0 0 '+W+' '+H+'" id="ch" role="img" aria-label="Value of 100 rupees invested, total return and price only">'+g+'<path d="'+path('p')+'" fill="none" stroke="var(--px)" stroke-width="2"/><path d="'+path('r')+'" fill="none" stroke="var(--tr)" stroke-width="2.5"/><circle cx="'+X(last.t)+'" cy="'+Y(last.r)+'" r="4" fill="var(--tr)"/><circle cx="'+X(last.t)+'" cy="'+Y(last.p)+'" r="4" fill="var(--px)"/><line id="cur" y1="'+pt+'" y2="'+(H-pb)+'" stroke="var(--mute)" style="display:none"/></svg>';
- return {svg,pts,X,W};
+ const paths=lines.map(l=>'<path d="'+pts.map((x,i)=>(i?'L':'M')+X(x.t).toFixed(1)+' '+Y(x.v[l.i]).toFixed(1)).join('')+'" fill="none" stroke="'+l.c+'" stroke-width="'+l.w+'"/>').join('');
+ const dots=lines.map(l=>'<circle cx="'+X(last.t)+'" cy="'+Y(last.v[l.i])+'" r="4" fill="'+l.c+'"/>').join('');
+ const svg='<svg viewBox="0 0 '+W+' '+H+'" id="ch" role="img" aria-label="Value of 100 rupees invested">'+g+paths+dots+'<line id="cur" y1="'+pt+'" y2="'+(H-pb)+'" stroke="var(--mute)" style="display:none"/></svg>';
+ const tip=q=>fmtD(q.d)+(two?'<br>'+list[0].short+' ₹'+q.v[0].toFixed(0)+' · '+list[1].short+' ₹'+q.v[1].toFixed(0):'<br>Total ₹'+q.v[0].toFixed(0)+' · Price ₹'+q.v[1].toFixed(0));
+ return {svg,pts,X,W,tip,start};
 }
 function fact(sym){
  const r=REITS.find(x=>x.s===sym);if(!r){location.hash='';return}
  const L=LIVE.reits[sym],p=r.pf,rt=L.ret;
- const avail=w=>w==='si'||!!rt[w];
- let win='si';
- const tiles=RK.map(x=>{const k=x[0],v=rt[k];const y=per(r,k);const an=(k==='y3'||k==='y5'||k==='si')&&y>=1;const g=i=>an?ann(v[i],y):v[i];const lab=x[1]+(an?' · per year':'');return '<div class="tile"><div class="l">'+lab+'</div>'+(v?'<div class="v '+cl(g(1))+'">'+f1(g(1))+'</div><div class="p">Price only '+f1(g(0))+(an?'<br>Total over the period '+f1(v[1]):'')+'</div>':'<div class="v na">–</div><div class="p">Not listed that long</div>')+'</div>'}).join('');
+  const tiles=RK.map(x=>{const k=x[0],v=rt[k];const y=per(r,k);const an=(k==='y3'||k==='y5'||k==='si')&&y>=1;const g=i=>an?ann(v[i],y):v[i];const lab=x[1]+(an?' · per year':'');return '<div class="tile"><div class="l">'+lab+'</div>'+(v?'<div class="v '+cl(g(1))+'">'+f1(g(1))+'</div><div class="p">Price only '+f1(g(0))+(an?'<br>Total over the period '+f1(v[1]):'')+'</div>':'<div class="v na">–</div><div class="p">Not listed that long</div>')+'</div>'}).join('');
  const ys=L.yld==null?'<span class="na">–</span>':L.yld.toFixed(2)+'%';
  const mix=p.cities.some(c=>c[1]!=null)?'<div class="mix">'+p.cities.map(c=>'<div class="r"><span class="n">'+c[0]+'</span><span class="b" style="width:'+(c[1]*2)+'px"></span><span>'+c[1]+'%</span></div>').join('')+'</div><p class="hint">Share of asset value or gross asset value as reported.</p>':'<p class="hint">Cities: '+p.cities.map(c=>c[0]).join(', ')+'. A city split is not published on the website.</p>';
  const hasDet=p.list.some(a=>a.length>2);
@@ -190,17 +201,37 @@ function fact(sym){
  const dist=L.dist.map(d=>'<tr><td>'+d[0]+'</td><td>₹ '+d[1].toFixed(2)+'</td></tr>').join('');
  $('#app').innerHTML='<a class="back" href="#">← All REITs</a><div class="fh"><div><h1>'+r.name+'</h1><p class="sub">NSE: '+r.s+' · '+r.type+' REIT · listed '+fmtD(r.listed)+' at ₹'+r.issue+'</p></div><div style="text-align:right"><div class="px">₹'+L.price.toFixed(2)+'</div><div class="hint" style="margin:0">as of '+fmtD(LIVE.priceDate)+'</div></div></div>'+
  '<div class="tiles">'+tiles+'</div>'+
- '<div class="card"><div class="bar" style="margin-top:0"><div class="seg" id="wseg">'+RK.map(x=>'<button data-w="'+x[0]+'" '+(avail(x[0])?'':'disabled ')+'class="'+(x[0]==='si'?'on':'')+'">'+x[1]+'</button>').join('')+'</div></div><div class="chartbox" id="cb"></div><div class="legend"><span><i style="background:var(--tr)"></i>Total return</span><span><i style="background:var(--px)"></i>Price only</span><span>Value of ₹100 invested at the start</span></div></div>'+
+ '<div id="dyn"></div>'+
  '<h2>Key numbers</h2><div class="card stats"><div class="stat"><div class="l">Yield, last 12 months</div><div class="v">'+ys+'</div></div><div class="stat"><div class="l">Paid in last 12 months</div><div class="v">₹ '+L.ttm.toFixed(2)+'</div></div><div class="stat"><div class="l">Paid since listing</div><div class="v">₹ '+L.sumDist.toFixed(2)+'</div></div><div class="stat"><div class="l">Max drawdown</div><div class="v neg">'+L.mdd.toFixed(1)+'%</div></div><div class="stat"><div class="l">Volatility, 1 year</div><div class="v">'+L.vol.toFixed(1)+'%</div></div><div class="stat"><div class="l">Occupancy'+(r.fl?' †':'')+'</div><div class="v">'+r.occ+'%</div></div><div class="stat"><div class="l">WALE'+(r.fl?' †':'')+'</div><div class="v">'+r.wale+' yrs</div></div><div class="stat"><div class="l">LTV'+(r.fl?' †':'')+'</div><div class="v">'+r.ltv+'%</div></div></div>'+
  '<p class="hint">Yield is the last 12 months of distributions divided by today\'s price. It looks back and moves with the price.</p>'+
  '<h2>Portfolio</h2><div class="card"><p style="margin:0 0 6px"><b>'+p.assets+'</b> · '+p.area+'</p><p class="hint" style="margin:0 0 12px">'+p.note+'</p><div class="two"><div><b>Where the assets are</b>'+mix+'</div><div><b>Last distributions</b><div class="tw" style="margin-top:8px"><table class="sm"><tbody>'+dist+'</tbody></table></div></div></div></div>'+
  '<div class="tw" style="margin-top:12px"><table class="sm"><thead><tr><th style="text-align:left">Asset</th><th style="text-align:left">City</th>'+(hasDet?'<th>Area</th><th>Occupancy</th><th>WALE</th>':'')+'</tr></thead><tbody>'+rowsA+'</tbody></table></div>'+
  '<p class="hint">Source: <a href="'+p.link[1]+'" target="_blank" rel="noopener">'+p.link[0]+'</a>. Occupancy, WALE and LTV as of '+r.as+'.</p>';
- const draw=()=>{const c=chart(r,win);$('#cb').innerHTML=c.svg+'<div class="tip" id="tip"></div>';const svg=$('#ch'),cur=$('#cur'),tip=$('#tip');
-  svg.addEventListener('pointermove',e=>{const b=svg.getBoundingClientRect();const x=(e.clientX-b.left)/b.width*c.W;let bi=0,bd=1e9;c.pts.forEach((q,i)=>{const dx=Math.abs(c.X(q.t)-x);if(dx<bd){bd=dx;bi=i}});const q=c.pts[bi];cur.setAttribute('x1',c.X(q.t));cur.setAttribute('x2',c.X(q.t));cur.style.display='';tip.style.display='block';tip.innerHTML=fmtD(q.d)+'<br>Total ₹'+q.r.toFixed(0)+' · Price ₹'+q.p.toFixed(0);const px=c.X(q.t)/c.W*b.width;tip.style.left=Math.min(Math.max(px-60,0),b.width-130)+'px';tip.style.top='4px'});
-  svg.addEventListener('pointerleave',()=>{cur.style.display='none';tip.style.display='none'})};
- draw();
- document.querySelectorAll('#wseg button').forEach(b=>b.onclick=()=>{win=b.dataset.w;document.querySelectorAll('#wseg button').forEach(x=>x.classList.toggle('on',x===b));draw()});
+ let win='si',cmp=null;
+ const rv=(x,k)=>{const q=LIVE.reits[x.s].ret[k];if(!q)return null;const y=per(x,k);const an=(k==='y3'||k==='y5'||k==='si')&&y>=1;return{p:an?ann(q[0],y):q[0],t:an?ann(q[1],y):q[1],tot:q[1],an}};
+ const cell=v=>'<td class="'+cl(v)+'">'+f1(v)+'</td>',dash='<td class="na">–</td>';
+ const paint=()=>{
+  const two=!!cmp;
+  const avail=w=>w==='si'||(!!rt[w]&&(!two||!!LIVE.reits[cmp.s].ret[w]));
+  if(!avail(win))win='si';
+  const opts='<option value="">None</option>'+REITS.filter(x=>x.s!==r.s).map(x=>'<option value="'+x.s+'"'+(cmp&&cmp.s===x.s?' selected':'')+'>'+x.short+'</option>').join('');
+  let head,body;
+  if(!two){head='<th style="text-align:left">Period</th><th>Price return</th><th>Total return</th><th>Total over the period</th>';
+   body=RK.map(x=>{const v=rv(r,x[0]);return '<tr><td>'+x[1]+(v&&v.an?' · per year':'')+'</td>'+(v?cell(v.p)+cell(v.t)+cell(v.tot):dash+dash+dash)+'</tr>'}).join('')}
+  else{head='<th style="text-align:left">Period</th><th>'+r.short+' price</th><th>'+r.short+' total</th><th>'+cmp.short+' price</th><th>'+cmp.short+' total</th>';
+   body=RK.map(x=>{const a=rv(r,x[0]),b=rv(cmp,x[0]);return '<tr><td>'+x[1]+((a&&a.an)||(b&&b.an)?' · per year':'')+'</td>'+[a,b].map(v=>v?cell(v.p)+cell(v.t):dash+dash).join('')+'</tr>'}).join('')}
+  const c=chart(two?[r,cmp]:[r],win);
+  const legend=two?'<div class="legend"><span><i style="background:var(--tr)"></i>'+r.short+'</span><span><i style="background:var(--acc)"></i>'+cmp.short+'</span><span>Total return, value of ₹100 at the start'+(win==='si'?' ('+fmtD(new Date(c.start).toISOString().slice(0,10))+', when the later one listed)':'')+'</span></div>':'<div class="legend"><span><i style="background:var(--tr)"></i>Total return</span><span><i style="background:var(--px)"></i>Price only</span><span>Value of ₹100 invested at the start</span></div>';
+  $('#dyn').innerHTML='<div class="card"><div class="bar" style="margin-top:0"><div class="seg" id="wseg">'+RK.map(x=>'<button data-w="'+x[0]+'" '+(avail(x[0])?'':'disabled ')+'class="'+(x[0]===win?'on':'')+'">'+x[1]+'</button>').join('')+'</div><label class="hint" style="margin:0 0 0 auto">Compare with <select id="cmp">'+opts+'</select></label></div><div class="chartbox" id="cb">'+c.svg+'<div class="tip" id="tip"></div></div>'+legend+'</div>'+
+  '<h2>Returns</h2><div class="tw"><table class="sm"><thead><tr>'+head+'</tr></thead><tbody>'+body+'</tbody></table></div><p class="hint">Price return counts only the unit price. Total return adds the distributions. 6M and 1Y are the return over the period, 3Y, 5Y and since listing are per year. A dash means not listed that long.</p>';
+  const svg=$('#ch'),cur=$('#cur'),tip=$('#tip');
+  svg.addEventListener('pointermove',e=>{const b=svg.getBoundingClientRect();const x=(e.clientX-b.left)/b.width*c.W;let bi=0,bd=1e9;c.pts.forEach((q,i)=>{const dx=Math.abs(c.X(q.t)-x);if(dx<bd){bd=dx;bi=i}});const q=c.pts[bi];cur.setAttribute('x1',c.X(q.t));cur.setAttribute('x2',c.X(q.t));cur.style.display='';tip.style.display='block';tip.innerHTML=c.tip(q);const px=c.X(q.t)/c.W*b.width;tip.style.left=Math.min(Math.max(px-70,0),b.width-170)+'px';tip.style.top='4px'});
+  svg.addEventListener('pointerleave',()=>{cur.style.display='none';tip.style.display='none'});
+  document.querySelectorAll('#wseg button').forEach(b=>b.onclick=()=>{win=b.dataset.w;paint()});
+  $('#cmp').onchange=e=>{cmp=REITS.find(x=>x.s===e.target.value)||null;paint()};
+ };
+ paint();
+
  window.scrollTo(0,0);
 }
 function route(){if(!LIVE)return;const h=decodeURIComponent(location.hash.slice(1));if(h)fact(h);else list()}
