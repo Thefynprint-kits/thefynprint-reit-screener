@@ -57,8 +57,11 @@ svg{display:block;width:100%;height:auto}
 .sm td,.sm th{padding:8px 10px;font-size:14px;cursor:default}
 .sm{min-width:0}
 #gloss{margin-top:34px}
-details.gl{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:12px 16px}
-details.gl summary{cursor:pointer;font-weight:600;font-size:18px}
+.faq{border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}
+details.q{padding:12px 16px;border-top:1px solid var(--line)}
+details.q:first-child{border-top:0}
+details.q summary{cursor:pointer;font-weight:600}
+details.q p{margin:8px 0 0;color:var(--mute)}
 dl{margin:10px 0 0}dt{font-weight:600;margin-top:12px}dd{margin:2px 0 0;color:var(--mute)}
 .notes{font-size:13px;color:var(--mute)}.notes li{margin:6px 0}
 @media(max-width:720px){.tiles{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}h1{font-size:23px}}
@@ -68,26 +71,25 @@ dl{margin:10px 0 0}dt{font-weight:600;margin-top:12px}dd{margin:2px 0 0;color:va
 <div class="wrap">
 <div id="app"></div>
 <section id="gloss">
-<details class="gl"><summary>What each term means</summary>
-<dl>
-<dt>Price return</dt><dd>How much the unit price alone moved over the period. Distributions you received are not counted.</dd>
-<dt>Total return</dt><dd>Price move plus every distribution, with each distribution put back into the unit on the day it was paid out. This is what you would actually have earned, before tax. For 6 months and 1 year it is the return over the period. For longer periods the screener shows it per year.</dd>
-<dt>Annualised return (per year)</dt><dd>The cumulative return converted to a steady yearly rate (compound), so a 3 year and a 7 year number can be compared. Every return longer than one year in the table and factsheet is shown this way. The chart still shows the actual path, and the factsheet tile also gives the total over the period.</dd>
-<dt>6M, 1Y, 3Y</dt><dd>The last 6 months, 1 year and 3 years up to the latest price date. A dash means the REIT was not listed that long ago.</dd>
-<dt>Since listing</dt><dd>Measured from the IPO issue price to today, so it includes any listing day gain or loss. Issue prices are ₹300 for Embassy, ₹275 for Mindspace and Brookfield, and ₹100 for Nexus, Knowledge Realty and Bagmane.</dd>
-<dt>Distribution</dt><dd>The cash a REIT pays out each quarter. It can be dividend, interest, repayment of debt by the property companies, and other income. The mix decides how it is taxed, but the amount per unit is what this screener uses.</dd>
-<dt>Distribution yield</dt><dd>Distributions paid in the last 12 months divided by today's unit price. Shown once there are at least 3 payouts in that window, so Bagmane shows a dash for now.</dd>
-<dt>Max drawdown</dt><dd>The biggest fall from a peak to a later low in the unit price since listing. It tells you how bad the worst stretch was.</dd>
-<dt>Volatility</dt><dd>How much the daily price swings over the last year, converted to a yearly figure (standard deviation of daily moves). A higher number means a bumpier ride.</dd>
-<dt>Occupancy</dt><dd>The share of leasable area that is leased. Committed occupancy also counts space where a lease is signed but rent has not started.</dd>
-<dt>WALE</dt><dd>Weighted average lease expiry, in years. It is the average time left on leases, weighted by rent. A longer WALE means more locked-in income.</dd>
-<dt>LTV</dt><dd>Loan to value. Borrowings as a share of the value of the properties. SEBI caps it at 49 percent, and a lower number leaves more room to borrow for growth.</dd>
-<dt>GAV and NAV</dt><dd>Gross asset value is what the properties are worth. Net asset value per unit is that value less debt, divided by units. Price below NAV is a discount, above is a premium.</dd>
-<dt>msf</dt><dd>Million square feet of leasable area.</dd>
-<dt>MTM</dt><dd>Mark to market potential. How much higher rents could be if leases that are due were reset to today's market rent.</dd>
-<dt>GCC</dt><dd>Global capability centre, an India office of a multinational company. A high GCC share usually means stable, long tenants.</dd>
-</dl>
-</details>
+<h2>FAQs</h2>
+<div class="faq">
+<details class="q"><summary>What is price return?</summary><p>How much the unit price alone moved over the period. Distributions you received are not counted.</p></details>
+<details class="q"><summary>What is total return?</summary><p>Price move plus every distribution, with each distribution put back into the unit on the day it was paid out. This is what you would actually have earned, before tax. For 6 months and 1 year it is the return over the period. For longer periods the screener shows it per year.</p></details>
+<details class="q"><summary>What does annualised (per year) mean?</summary><p>The cumulative return converted to a steady yearly rate (compound), so a 3 year and a 7 year number can be compared. Every return longer than one year in the table and factsheet is shown this way. The chart still shows the actual path, and the factsheet tile also gives the total over the period.</p></details>
+<details class="q"><summary>What do 6M, 1Y and 3Y mean?</summary><p>The last 6 months, 1 year and 3 years up to the latest price date. A dash means the REIT was not listed that long ago.</p></details>
+<details class="q"><summary>How is the since-listing return measured?</summary><p>Measured from the IPO issue price to today, so it includes any listing day gain or loss. Issue prices are ₹300 for Embassy, ₹275 for Mindspace and Brookfield, and ₹100 for Nexus, Knowledge Realty and Bagmane.</p></details>
+<details class="q"><summary>What is a distribution?</summary><p>The cash a REIT pays out each quarter. It can be dividend, interest, repayment of debt by the property companies, and other income. The mix decides how it is taxed, but the amount per unit is what this screener uses.</p></details>
+<details class="q"><summary>How is the yield calculated?</summary><p>Distributions paid in the last 12 months divided by today's unit price. It looks back at what was actually paid and moves with the price, so a falling price lifts it. Someone who bought earlier at a lower price earns more on their own cost. Shown once there are at least 3 payouts in that window, so Bagmane shows a dash for now.</p></details>
+<details class="q"><summary>What is max drawdown?</summary><p>The biggest fall from a peak to a later low in the unit price since listing. It tells you how bad the worst stretch was.</p></details>
+<details class="q"><summary>What is volatility?</summary><p>How much the daily price swings over the last year, converted to a yearly figure (standard deviation of daily moves). A higher number means a bumpier ride.</p></details>
+<details class="q"><summary>What is occupancy?</summary><p>The share of leasable area that is leased. Committed occupancy also counts space where a lease is signed but rent has not started.</p></details>
+<details class="q"><summary>What is WALE?</summary><p>Weighted average lease expiry, in years. It is the average time left on leases, weighted by rent. A longer WALE means more locked-in income.</p></details>
+<details class="q"><summary>What is LTV?</summary><p>Loan to value. Borrowings as a share of the value of the properties. SEBI caps it at 49 percent, and a lower number leaves more room to borrow for growth.</p></details>
+<details class="q"><summary>What are GAV and NAV?</summary><p>Gross asset value is what the properties are worth. Net asset value per unit is that value less debt, divided by units. Price below NAV is a discount, above is a premium.</p></details>
+<details class="q"><summary>What is msf?</summary><p>Million square feet of leasable area.</p></details>
+<details class="q"><summary>What is MTM?</summary><p>Mark to market potential. How much higher rents could be if leases that are due were reset to today's market rent.</p></details>
+<details class="q"><summary>What is a GCC?</summary><p>Global capability centre, an India office of a multinational company. A high GCC share usually means stable, long tenants.</p></details>
+</div>
 </section>
 <section>
 <h2>Notes</h2>
