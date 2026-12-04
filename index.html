@@ -36,7 +36,7 @@ a{color:inherit}
 .back{display:inline-block;margin:0 0 14px;font-size:14px;color:var(--mute);cursor:pointer;text-decoration:underline}
 .fh{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;align-items:flex-end}
 .fh .px{font-size:30px;font-weight:700}
-.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}
+.tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:16px 0}
 .tile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
 .tile .l{font-size:12px;color:var(--mute)}
 .tile .v{font-size:22px;font-weight:700;margin:2px 0}
@@ -76,7 +76,7 @@ dl{margin:10px 0 0}dt{font-weight:600;margin-top:12px}dd{margin:2px 0 0;color:va
 <details class="q"><summary>What is price return?</summary><p>How much the unit price alone moved over the period. Distributions you received are not counted.</p></details>
 <details class="q"><summary>What is total return?</summary><p>Price move plus every distribution, with each distribution put back into the unit on the day it was paid out. This is what you would actually have earned, before tax. For 6 months and 1 year it is the return over the period. For longer periods the screener shows it per year.</p></details>
 <details class="q"><summary>What does annualised (per year) mean?</summary><p>The cumulative return converted to a steady yearly rate (compound), so a 3 year and a 7 year number can be compared. Every return longer than one year in the table and factsheet is shown this way. The chart still shows the actual path, and the factsheet tile also gives the total over the period.</p></details>
-<details class="q"><summary>What do 6M, 1Y and 3Y mean?</summary><p>The last 6 months, 1 year and 3 years up to the latest price date. A dash means the REIT was not listed that long ago.</p></details>
+<details class="q"><summary>What do 6M, 1Y, 3Y and 5Y mean?</summary><p>The last 6 months, 1 year, 3 years and 5 years up to the latest price date. A dash means the REIT was not listed that long ago.</p></details>
 <details class="q"><summary>How is the since-listing return measured?</summary><p>Measured from the IPO issue price to today, so it includes any listing day gain or loss. Issue prices are ₹300 for Embassy, ₹275 for Mindspace and Brookfield, and ₹100 for Nexus, Knowledge Realty and Bagmane.</p></details>
 <details class="q"><summary>What is a distribution?</summary><p>The cash a REIT pays out each quarter. It can be dividend, interest, repayment of debt by the property companies, and other income. The mix decides how it is taxed, but the amount per unit is what this screener uses.</p></details>
 <details class="q"><summary>How is the yield calculated?</summary><p>Distributions paid in the last 12 months divided by today's unit price. It looks back at what was actually paid and moves with the price, so a falling price lifts it. Someone who bought earlier at a lower price earns more on their own cost. Shown once there are at least 3 payouts in that window, so Bagmane shows a dash for now.</p></details>
@@ -139,11 +139,11 @@ let LIVE=null,mode='tr',sortKey='si',asc=false;
 const $=s=>document.querySelector(s);
 const f1=v=>v==null?'–':(v>0?'+':'')+v.toFixed(1)+'%';
 const cl=v=>v==null?'na':(v>=0?'pos':'neg');
-const RK=[['m6','6M'],['y1','1Y'],['y3','3Y'],['si','Since listing']];
+const RK=[['m6','6M'],['y1','1Y'],['y3','3Y'],['y5','5Y'],['si','Since listing']];
 const yrs=r=>(Date.parse(LIVE.priceDate+'T00:00:00Z')-Date.parse(r.listed+'T00:00:00Z'))/864e5/365;
-const per=(r,k)=>k==='y3'?3:k==='si'?yrs(r):1;
+const per=(r,k)=>k==='y3'?3:k==='y5'?5:k==='si'?yrs(r):1;
 const ann=(c,y)=>y>=1?((Math.pow(1+c/100,1/y)-1)*100):c;
-const val=(r,k)=>{const x=LIVE.reits[r.s].ret[k];if(!x)return null;const c=x[mode==='tr'?1:0];return k==='y3'||k==='si'?ann(c,per(r,k)):c};
+const val=(r,k)=>{const x=LIVE.reits[r.s].ret[k];if(!x)return null;const c=x[mode==='tr'?1:0];return k==='y3'||k==='y5'||k==='si'?ann(c,per(r,k)):c};
 function parse(str){return str.split(';').map(p=>{const a=p.split(',');const d='20'+a[0].slice(0,2)+'-'+a[0].slice(2,4)+'-'+a[0].slice(4,6);return{d,t:Date.parse(d+'T00:00:00Z'),p:+a[1],r:+a[2]}})}
 function fmtD(d){return new Date(d+'T00:00:00Z').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})}
 function hdr(){return '<h1>Thefynprint REIT screener</h1><p class="sub">The six listed REITs in India, with price and total returns.</p><div class="live"><span class="dot"></span>Prices as of '+fmtD(LIVE.priceDate)+' · refreshed every week</div>'}
@@ -153,7 +153,7 @@ function list(){
  $('#app').innerHTML=hdr()+'<div class="bar"><div class="seg" id="mseg"><button data-m="tr" class="'+(mode==='tr'?'on':'')+'">Total return</button><button data-m="px" class="'+(mode==='px'?'on':'')+'">Price return</button></div><span class="hint" style="margin:0">Tap a REIT for its factsheet. Tap a column to sort.</span></div>'+
  '<div class="tw"><table><thead><tr>'+th('name','REIT')+th('listed','Listed')+th('price','Price ₹')+th('yld','Yield')+RK.map(x=>th(x[0],x[1])).join('')+'</tr></thead><tbody>'+
  rows.map(r=>{const L=LIVE.reits[r.s];return '<tr data-s="'+r.s+'"><td class="nm"><b>'+r.short+'</b><span>'+r.type+'</span></td><td>'+new Date(r.listed+'T00:00:00Z').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})+'</td><td>'+L.price.toFixed(2)+'</td><td>'+(L.yld==null?'<span class="na">–</span>':L.yld.toFixed(2)+'%')+'</td>'+RK.map(x=>{const v=val(r,x[0]);return '<td class="'+cl(v)+'">'+f1(v)+'</td>'}).join('')+'</tr>'}).join('')+'</tbody></table></div>'+
- '<p class="hint">'+(mode==='tr'?'Total return includes distributions reinvested.':'Price return counts only the change in unit price.')+' 6M and 1Y are the return over the period. 3Y and since listing are shown per year (annualised). A REIT listed for under a year shows its return so far, not annualised. A dash means not listed that long. Yield is the last 12 months of distributions divided by today\'s price, so it looks back and moves with the price.</p>';
+ '<p class="hint">'+(mode==='tr'?'Total return includes distributions reinvested.':'Price return counts only the change in unit price.')+' 6M and 1Y are the return over the period. 3Y, 5Y and since listing are shown per year (annualised). A REIT listed for under a year shows its return so far, not annualised. A dash means not listed that long. Yield is the last 12 months of distributions divided by today\'s price, so it looks back and moves with the price.</p>';
  document.querySelectorAll('th').forEach(t=>t.onclick=()=>{const k=t.dataset.k;if(sortKey===k)asc=!asc;else{sortKey=k;asc=k==='name'}list()});
  document.querySelectorAll('#mseg button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;list()});
  document.querySelectorAll('tbody tr').forEach(t=>t.onclick=()=>{location.hash=t.dataset.s});
@@ -163,7 +163,7 @@ function chart(r,win){
  const L=LIVE.reits[r.s],all=parse(L.ser),end=all[all.length-1];
  let pts;
  if(win==='si'){pts=all.map(x=>({d:x.d,t:x.t,p:x.p/r.issue*100,r:x.r}));}
- else{const e=new Date(end.t);const m={m6:[6,0],y1:[0,1],y3:[0,3]}[win];if(m[0])e.setUTCMonth(e.getUTCMonth()-m[0]);if(m[1])e.setUTCFullYear(e.getUTCFullYear()-m[1]);const sub=all.filter(x=>x.t>=e.getTime());const b=sub[0];pts=sub.map(x=>({d:x.d,t:x.t,p:x.p/b.p*100,r:x.r/b.r*100}));}
+ else{const e=new Date(end.t);const m={m6:[6,0],y1:[0,1],y3:[0,3],y5:[0,5]}[win];if(m[0])e.setUTCMonth(e.getUTCMonth()-m[0]);if(m[1])e.setUTCFullYear(e.getUTCFullYear()-m[1]);const sub=all.filter(x=>x.t>=e.getTime());const b=sub[0];pts=sub.map(x=>({d:x.d,t:x.t,p:x.p/b.p*100,r:x.r/b.r*100}));}
  const W=640,H=270,pl=44,pr=14,pt=12,pb=26;
  const lo=Math.min(...pts.map(x=>Math.min(x.p,x.r))),hi=Math.max(...pts.map(x=>Math.max(x.p,x.r)));
  const step=(hi-lo)>150?50:(hi-lo)>60?20:(hi-lo)>25?10:5;const y0=Math.floor(lo/step)*step,y1=Math.ceil(hi/step)*step;
@@ -182,7 +182,7 @@ function fact(sym){
  const L=LIVE.reits[sym],p=r.pf,rt=L.ret;
  const avail=w=>w==='si'||!!rt[w];
  let win='si';
- const tiles=RK.map(x=>{const k=x[0],v=rt[k];const y=per(r,k);const an=(k==='y3'||k==='si')&&y>=1;const g=i=>an?ann(v[i],y):v[i];const lab=x[1]+(an?' · per year':'');return '<div class="tile"><div class="l">'+lab+'</div>'+(v?'<div class="v '+cl(g(1))+'">'+f1(g(1))+'</div><div class="p">Price only '+f1(g(0))+(an?'<br>Total over the period '+f1(v[1]):'')+'</div>':'<div class="v na">–</div><div class="p">Not listed that long</div>')+'</div>'}).join('');
+ const tiles=RK.map(x=>{const k=x[0],v=rt[k];const y=per(r,k);const an=(k==='y3'||k==='y5'||k==='si')&&y>=1;const g=i=>an?ann(v[i],y):v[i];const lab=x[1]+(an?' · per year':'');return '<div class="tile"><div class="l">'+lab+'</div>'+(v?'<div class="v '+cl(g(1))+'">'+f1(g(1))+'</div><div class="p">Price only '+f1(g(0))+(an?'<br>Total over the period '+f1(v[1]):'')+'</div>':'<div class="v na">–</div><div class="p">Not listed that long</div>')+'</div>'}).join('');
  const ys=L.yld==null?'<span class="na">–</span>':L.yld.toFixed(2)+'%';
  const mix=p.cities.some(c=>c[1]!=null)?'<div class="mix">'+p.cities.map(c=>'<div class="r"><span class="n">'+c[0]+'</span><span class="b" style="width:'+(c[1]*2)+'px"></span><span>'+c[1]+'%</span></div>').join('')+'</div><p class="hint">Share of asset value or gross asset value as reported.</p>':'<p class="hint">Cities: '+p.cities.map(c=>c[0]).join(', ')+'. A city split is not published on the website.</p>';
  const hasDet=p.list.some(a=>a.length>2);
