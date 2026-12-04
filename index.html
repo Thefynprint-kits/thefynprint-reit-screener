@@ -135,7 +135,7 @@ let LIVE=null,mode='tr',sortKey='si',asc=false;
 const $=s=>document.querySelector(s);
 const f1=v=>v==null?'–':(v>0?'+':'')+v.toFixed(1)+'%';
 const cl=v=>v==null?'na':(v>=0?'pos':'neg');
-const RK=[['m6','6M'],['y1','1Y'],['y3','3Y a year'],['si','Since listing a year']];
+const RK=[['m6','6M'],['y1','1Y'],['y3','3Y p.a.'],['si','Since listing p.a.']];
 const yrs=r=>(Date.parse(LIVE.priceDate+'T00:00:00Z')-Date.parse(r.listed+'T00:00:00Z'))/864e5/365;
 const per=(r,k)=>k==='y3'?3:k==='si'?yrs(r):1;
 const ann=(c,y)=>y>=1?((Math.pow(1+c/100,1/y)-1)*100):c;
@@ -178,7 +178,7 @@ function fact(sym){
  const L=LIVE.reits[sym],p=r.pf,rt=L.ret;
  const avail=w=>w==='si'||!!rt[w];
  let win='si';
- const tiles=RK.map(x=>{const k=x[0],v=rt[k];const y=per(r,k);const an=(k==='y3'||k==='si')&&y>=1;const g=i=>an?ann(v[i],y):v[i];const lab=x[1].replace(' a year','')+(an?' · per year':'');return '<div class="tile"><div class="l">'+lab+'</div>'+(v?'<div class="v '+cl(g(1))+'">'+f1(g(1))+'</div><div class="p">Price only '+f1(g(0))+(an?'<br>Total over the period '+f1(v[1]):'')+'</div>':'<div class="v na">–</div><div class="p">Not listed that long</div>')+'</div>'}).join('');
+ const tiles=RK.map(x=>{const k=x[0],v=rt[k];const y=per(r,k);const an=(k==='y3'||k==='si')&&y>=1;const g=i=>an?ann(v[i],y):v[i];const lab=x[1].replace(' p.a.','')+(an?' · per year':'');return '<div class="tile"><div class="l">'+lab+'</div>'+(v?'<div class="v '+cl(g(1))+'">'+f1(g(1))+'</div><div class="p">Price only '+f1(g(0))+(an?'<br>Total over the period '+f1(v[1]):'')+'</div>':'<div class="v na">–</div><div class="p">Not listed that long</div>')+'</div>'}).join('');
  const ys=L.yld==null?'<span class="na">–</span>':L.yld.toFixed(2)+'%';
  const mix=p.cities.some(c=>c[1]!=null)?'<div class="mix">'+p.cities.map(c=>'<div class="r"><span class="n">'+c[0]+'</span><span class="b" style="width:'+(c[1]*2)+'px"></span><span>'+c[1]+'%</span></div>').join('')+'</div><p class="hint">Share of asset value or gross asset value as reported.</p>':'<p class="hint">Cities: '+p.cities.map(c=>c[0]).join(', ')+'. A city split is not published on the website.</p>';
  const hasDet=p.list.some(a=>a.length>2);
@@ -186,7 +186,7 @@ function fact(sym){
  const dist=L.dist.map(d=>'<tr><td>'+d[0]+'</td><td>₹ '+d[1].toFixed(2)+'</td></tr>').join('');
  $('#app').innerHTML='<a class="back" href="#">← All REITs</a><div class="fh"><div><h1>'+r.name+'</h1><p class="sub">NSE: '+r.s+' · '+r.type+' REIT · listed '+fmtD(r.listed)+' at ₹'+r.issue+'</p></div><div style="text-align:right"><div class="px">₹'+L.price.toFixed(2)+'</div><div class="hint" style="margin:0">as of '+fmtD(LIVE.priceDate)+'</div></div></div>'+
  '<div class="tiles">'+tiles+'</div>'+
- '<div class="card"><div class="bar" style="margin-top:0"><div class="seg" id="wseg">'+RK.map(x=>'<button data-w="'+x[0]+'" '+(avail(x[0])?'':'disabled ')+'class="'+(x[0]==='si'?'on':'')+'">'+x[1].replace(' a year','')+'</button>').join('')+'</div></div><div class="chartbox" id="cb"></div><div class="legend"><span><i style="background:var(--tr)"></i>Total return</span><span><i style="background:var(--px)"></i>Price only</span><span>Value of ₹100 invested at the start</span></div></div>'+
+ '<div class="card"><div class="bar" style="margin-top:0"><div class="seg" id="wseg">'+RK.map(x=>'<button data-w="'+x[0]+'" '+(avail(x[0])?'':'disabled ')+'class="'+(x[0]==='si'?'on':'')+'">'+x[1].replace(' p.a.','')+'</button>').join('')+'</div></div><div class="chartbox" id="cb"></div><div class="legend"><span><i style="background:var(--tr)"></i>Total return</span><span><i style="background:var(--px)"></i>Price only</span><span>Value of ₹100 invested at the start</span></div></div>'+
  '<h2>Key numbers</h2><div class="card stats"><div class="stat"><div class="l">Yield, last 12 months</div><div class="v">'+ys+'</div></div><div class="stat"><div class="l">Paid in last 12 months</div><div class="v">₹ '+L.ttm.toFixed(2)+'</div></div><div class="stat"><div class="l">Paid since listing</div><div class="v">₹ '+L.sumDist.toFixed(2)+'</div></div><div class="stat"><div class="l">Max drawdown</div><div class="v neg">'+L.mdd.toFixed(1)+'%</div></div><div class="stat"><div class="l">Volatility, 1 year</div><div class="v">'+L.vol.toFixed(1)+'%</div></div><div class="stat"><div class="l">Occupancy'+(r.fl?' †':'')+'</div><div class="v">'+r.occ+'%</div></div><div class="stat"><div class="l">WALE'+(r.fl?' †':'')+'</div><div class="v">'+r.wale+' yrs</div></div><div class="stat"><div class="l">LTV'+(r.fl?' †':'')+'</div><div class="v">'+r.ltv+'%</div></div></div>'+
  '<h2>Portfolio</h2><div class="card"><p style="margin:0 0 6px"><b>'+p.assets+'</b> · '+p.area+'</p><p class="hint" style="margin:0 0 12px">'+p.note+'</p><div class="two"><div><b>Where the assets are</b>'+mix+'</div><div><b>Last distributions</b><div class="tw" style="margin-top:8px"><table class="sm"><tbody>'+dist+'</tbody></table></div></div></div></div>'+
  '<div class="tw" style="margin-top:12px"><table class="sm"><thead><tr><th style="text-align:left">Asset</th><th style="text-align:left">City</th>'+(hasDet?'<th>Area</th><th>Occupancy</th><th>WALE</th>':'')+'</tr></thead><tbody>'+rowsA+'</tbody></table></div>'+
