@@ -56,8 +56,9 @@ svg{display:block;width:100%;height:auto}
 .mix .n{width:110px;flex:none}
 .sm td,.sm th{padding:8px 10px;font-size:14px;cursor:default}
 .sm{min-width:0}
-details{border-top:1px solid var(--line);padding:10px 0}
-details summary{cursor:pointer;font-weight:600}
+#gloss{margin-top:34px}
+details.gl{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:12px 16px}
+details.gl summary{cursor:pointer;font-weight:600;font-size:18px}
 dl{margin:10px 0 0}dt{font-weight:600;margin-top:12px}dd{margin:2px 0 0;color:var(--mute)}
 .notes{font-size:13px;color:var(--mute)}.notes li{margin:6px 0}
 @media(max-width:720px){.tiles{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}h1{font-size:23px}}
@@ -67,7 +68,7 @@ dl{margin:10px 0 0}dt{font-weight:600;margin-top:12px}dd{margin:2px 0 0;color:va
 <div class="wrap">
 <div id="app"></div>
 <section id="gloss">
-<h2>What each term means</h2>
+<details class="gl"><summary>What each term means</summary>
 <dl>
 <dt>Price return</dt><dd>How much the unit price alone moved over the period. Distributions you received are not counted.</dd>
 <dt>Total return</dt><dd>Price move plus every distribution, with each distribution put back into the unit on the day it was paid out. This is what you would actually have earned, before tax. For 6 months and 1 year it is the return over the period. For longer periods the screener shows it per year.</dd>
@@ -86,6 +87,7 @@ dl{margin:10px 0 0}dt{font-weight:600;margin-top:12px}dd{margin:2px 0 0;color:va
 <dt>MTM</dt><dd>Mark to market potential. How much higher rents could be if leases that are due were reset to today's market rent.</dd>
 <dt>GCC</dt><dd>Global capability centre, an India office of a multinational company. A high GCC share usually means stable, long tenants.</dd>
 </dl>
+</details>
 </section>
 <section>
 <h2>Notes</h2>
@@ -149,7 +151,7 @@ function list(){
  $('#app').innerHTML=hdr()+'<div class="bar"><div class="seg" id="mseg"><button data-m="tr" class="'+(mode==='tr'?'on':'')+'">Total return</button><button data-m="px" class="'+(mode==='px'?'on':'')+'">Price return</button></div><span class="hint" style="margin:0">Tap a REIT for its factsheet. Tap a column to sort.</span></div>'+
  '<div class="tw"><table><thead><tr>'+th('name','REIT')+th('listed','Listed')+th('price','Price ₹')+th('yld','Yield')+RK.map(x=>th(x[0],x[1])).join('')+'</tr></thead><tbody>'+
  rows.map(r=>{const L=LIVE.reits[r.s];return '<tr data-s="'+r.s+'"><td class="nm"><b>'+r.short+'</b><span>'+r.type+'</span></td><td>'+new Date(r.listed+'T00:00:00Z').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})+'</td><td>'+L.price.toFixed(2)+'</td><td>'+(L.yld==null?'<span class="na">–</span>':L.yld.toFixed(2)+'%')+'</td>'+RK.map(x=>{const v=val(r,x[0]);return '<td class="'+cl(v)+'">'+f1(v)+'</td>'}).join('')+'</tr>'}).join('')+'</tbody></table></div>'+
- '<p class="hint">'+(mode==='tr'?'Total return includes distributions reinvested.':'Price return counts only the change in unit price.')+' 6M and 1Y are the return over the period. 3Y and since listing are shown per year (annualised). A REIT listed for under a year shows its return so far, not annualised. A dash means not listed that long.</p>';
+ '<p class="hint">'+(mode==='tr'?'Total return includes distributions reinvested.':'Price return counts only the change in unit price.')+' 6M and 1Y are the return over the period. 3Y and since listing are shown per year (annualised). A REIT listed for under a year shows its return so far, not annualised. A dash means not listed that long. Yield is the last 12 months of distributions divided by today\'s price, so it looks back and moves with the price.</p>';
  document.querySelectorAll('th').forEach(t=>t.onclick=()=>{const k=t.dataset.k;if(sortKey===k)asc=!asc;else{sortKey=k;asc=k==='name'}list()});
  document.querySelectorAll('#mseg button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;list()});
  document.querySelectorAll('tbody tr').forEach(t=>t.onclick=()=>{location.hash=t.dataset.s});
@@ -188,6 +190,7 @@ function fact(sym){
  '<div class="tiles">'+tiles+'</div>'+
  '<div class="card"><div class="bar" style="margin-top:0"><div class="seg" id="wseg">'+RK.map(x=>'<button data-w="'+x[0]+'" '+(avail(x[0])?'':'disabled ')+'class="'+(x[0]==='si'?'on':'')+'">'+x[1]+'</button>').join('')+'</div></div><div class="chartbox" id="cb"></div><div class="legend"><span><i style="background:var(--tr)"></i>Total return</span><span><i style="background:var(--px)"></i>Price only</span><span>Value of ₹100 invested at the start</span></div></div>'+
  '<h2>Key numbers</h2><div class="card stats"><div class="stat"><div class="l">Yield, last 12 months</div><div class="v">'+ys+'</div></div><div class="stat"><div class="l">Paid in last 12 months</div><div class="v">₹ '+L.ttm.toFixed(2)+'</div></div><div class="stat"><div class="l">Paid since listing</div><div class="v">₹ '+L.sumDist.toFixed(2)+'</div></div><div class="stat"><div class="l">Max drawdown</div><div class="v neg">'+L.mdd.toFixed(1)+'%</div></div><div class="stat"><div class="l">Volatility, 1 year</div><div class="v">'+L.vol.toFixed(1)+'%</div></div><div class="stat"><div class="l">Occupancy'+(r.fl?' †':'')+'</div><div class="v">'+r.occ+'%</div></div><div class="stat"><div class="l">WALE'+(r.fl?' †':'')+'</div><div class="v">'+r.wale+' yrs</div></div><div class="stat"><div class="l">LTV'+(r.fl?' †':'')+'</div><div class="v">'+r.ltv+'%</div></div></div>'+
+ '<p class="hint">Yield is the last 12 months of distributions divided by today\'s price. It looks back and moves with the price.</p>'+
  '<h2>Portfolio</h2><div class="card"><p style="margin:0 0 6px"><b>'+p.assets+'</b> · '+p.area+'</p><p class="hint" style="margin:0 0 12px">'+p.note+'</p><div class="two"><div><b>Where the assets are</b>'+mix+'</div><div><b>Last distributions</b><div class="tw" style="margin-top:8px"><table class="sm"><tbody>'+dist+'</tbody></table></div></div></div></div>'+
  '<div class="tw" style="margin-top:12px"><table class="sm"><thead><tr><th style="text-align:left">Asset</th><th style="text-align:left">City</th>'+(hasDet?'<th>Area</th><th>Occupancy</th><th>WALE</th>':'')+'</tr></thead><tbody>'+rowsA+'</tbody></table></div>'+
  '<p class="hint">Source: <a href="'+p.link[1]+'" target="_blank" rel="noopener">'+p.link[0]+'</a>. Occupancy, WALE and LTV as of '+r.as+'.</p>';
