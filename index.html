@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Thefynprint REIT screener</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#faf6ee;--card:#fffdf8;--ink:#14213d;--mute:#5d6578;--line:#e4dccb;--tr:#14213d;--px:#8a8f9c;--pos:#0b7a4b;--neg:#b3261e;--acc:#e0a526}
+@media(prefers-color-scheme:dark){:root{--bg:#10151f;--card:#171e2b;--ink:#f1ede4;--mute:#a4abba;--line:#2a3345;--tr:#f1ede4;--px:#7f8797;--pos:#5fd09a;--neg:#ff8f87;--acc:#e0a526}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Noto Sans","Noto Sans Devanagari",sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:28px 18px 60px}
+h1{font-size:28px;margin:0 0 4px;letter-spacing:-.3px}
+h2{font-size:18px;margin:34px 0 10px}
+.sub{color:var(--mute);margin:0 0 6px}
+.live{display:flex;align-items:center;gap:8px;color:var(--mute);font-size:13px;margin-bottom:18px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--pos);display:inline-block}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:var(--card);color:var(--ink);padding:7px 12px;font:inherit;font-size:13px;cursor:pointer}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.seg button:disabled{opacity:.4;cursor:not-allowed}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:640px}
+th,td{padding:12px 12px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:var(--card)}
+th{font-size:12px;font-weight:600;color:var(--mute);cursor:pointer;user-select:none}
+th.s::after{content:" ↓"}th.s.asc::after{content:" ↑"}
+tr:last-child td{border-bottom:0}
+tbody tr{cursor:pointer}tbody tr:hover td{background:rgba(224,165,38,.10)}
+.nm b{display:block}.nm span{font-size:12px;color:var(--mute)}
+.pos{color:var(--pos)}.neg{color:var(--neg)}.na{color:var(--mute)}
+.hint{font-size:12.5px;color:var(--mute);margin-top:8px}
+a{color:inherit}
+.back{display:inline-block;margin:0 0 14px;font-size:14px;color:var(--mute);cursor:pointer;text-decoration:underline}
+.fh{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.fh .px{font-size:30px;font-weight:700}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.tile .l{font-size:12px;color:var(--mute)}
+.tile .v{font-size:22px;font-weight:700;margin:2px 0}
+.tile .p{font-size:13px;color:var(--mute)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.chartbox{position:relative}
+button,input,select,svg text{font-family:inherit}
+svg{display:block;width:100%;height:auto}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:12px;padding:6px 9px;border-radius:6px;display:none;white-space:nowrap}
+.legend{display:flex;gap:16px;font-size:13px;color:var(--mute);margin:6px 0 0;flex-wrap:wrap}
+.legend i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.stat .l{font-size:12px;color:var(--mute)}.stat .v{font-size:18px;font-weight:600}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.mix div.r{display:flex;align-items:center;gap:10px;margin:6px 0;font-size:14px}
+.mix .b{height:8px;background:var(--acc);border-radius:4px}
+.mix .n{width:110px;flex:none}
+.sm td,.sm th{padding:8px 10px;font-size:14px;cursor:default}
+.sm{min-width:0}
+details{border-top:1px solid var(--line);padding:10px 0}
+details summary{cursor:pointer;font-weight:600}
+dl{margin:10px 0 0}dt{font-weight:600;margin-top:12px}dd{margin:2px 0 0;color:var(--mute)}
+.notes{font-size:13px;color:var(--mute)}.notes li{margin:6px 0}
+@media(max-width:720px){.tiles{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}h1{font-size:23px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div id="app"></div>
+<section id="gloss">
+<h2>What each term means</h2>
+<dl>
+<dt>Price return</dt><dd>How much the unit price alone moved over the period. Distributions you received are not counted.</dd>
+<dt>Total return</dt><dd>Price move plus every distribution, with each distribution put back into the unit on the day it was paid out. This is what you would actually have earned, before tax. For 6 months and 1 year it is the return over the period. For longer periods the screener shows it per year.</dd>
+<dt>Annualised return (per year)</dt><dd>The cumulative return converted to a steady yearly rate (compound), so a 3 year and a 7 year number can be compared. Every return longer than one year in the table and factsheet is shown this way. The chart still shows the actual path, and the factsheet tile also gives the total over the period.</dd>
+<dt>6M, 1Y, 3Y</dt><dd>The last 6 months, 1 year and 3 years up to the latest price date. A dash means the REIT was not listed that long ago.</dd>
+<dt>Since listing</dt><dd>Measured from the IPO issue price to today, so it includes any listing day gain or loss. Issue prices are ₹300 for Embassy, ₹275 for Mindspace and Brookfield, and ₹100 for Nexus, Knowledge Realty and Bagmane.</dd>
+<dt>Distribution</dt><dd>The cash a REIT pays out each quarter. It can be dividend, interest, repayment of debt by the property companies, and other income. The mix decides how it is taxed, but the amount per unit is what this screener uses.</dd>
+<dt>Distribution yield</dt><dd>Distributions paid in the last 12 months divided by today's unit price. Shown once there are at least 3 payouts in that window, so Bagmane shows a dash for now.</dd>
+<dt>Max drawdown</dt><dd>The biggest fall from a peak to a later low in the unit price since listing. It tells you how bad the worst stretch was.</dd>
+<dt>Volatility</dt><dd>How much the daily price swings over the last year, converted to a yearly figure (standard deviation of daily moves). A higher number means a bumpier ride.</dd>
+<dt>Occupancy</dt><dd>The share of leasable area that is leased. Committed occupancy also counts space where a lease is signed but rent has not started.</dd>
+<dt>WALE</dt><dd>Weighted average lease expiry, in years. It is the average time left on leases, weighted by rent. A longer WALE means more locked-in income.</dd>
+<dt>LTV</dt><dd>Loan to value. Borrowings as a share of the value of the properties. SEBI caps it at 49 percent, and a lower number leaves more room to borrow for growth.</dd>
+<dt>GAV and NAV</dt><dd>Gross asset value is what the properties are worth. Net asset value per unit is that value less debt, divided by units. Price below NAV is a discount, above is a premium.</dd>
+<dt>msf</dt><dd>Million square feet of leasable area.</dd>
+<dt>MTM</dt><dd>Mark to market potential. How much higher rents could be if leases that are due were reset to today's market rent.</dd>
+<dt>GCC</dt><dd>Global capability centre, an India office of a multinational company. A high GCC share usually means stable, long tenants.</dd>
+</dl>
+</section>
+<section>
+<h2>Notes</h2>
+<ul class="notes">
+<li>Prices are NSE closing prices. Distribution history comes from NSE corporate actions and the REITs' own distribution pages. Nexus distributions for FY24 and FY25 are from company announcements and their dates are approximate (within a few days), which can move total return by a fraction of a percent.</li>
+<li>Returns ignore tax and brokerage. Embassy and others pay part of their distribution as interest and debt repayment, which is taxed differently.</li>
+<li>† Occupancy, WALE and LTV are compiled from the latest company presentations and filings and are being checked against the annual reports one by one. Treat them as indicative.</li>
+<li>Portfolio details come from company websites, annual and half-yearly reports and exchange filings. Where a REIT does not publish per-asset area or occupancy on its site, the column is left out.</li>
+<li>Updated every week by a scheduled refresh. Not a recommendation to buy or sell.</li>
+</ul>
+</section>
+</div>
+<script>
+const REITS=[
+{s:"EMBASSY",name:"Embassy Office Parks REIT",short:"Embassy",type:"Office",listed:"2019-04-01",issue:300,occ:90,wale:8.4,ltv:30,as:"Mar 2026",fl:1,
+ pf:{assets:"14 office assets + 4 hotels + solar park",area:"52.5 msf total area",note:"Ten office parks and four city-centre office buildings. Occupancy is 94% by value per the FY26 results release; 90% shown is by area. Per-asset area is not published on the website.",
+ cities:[["Bengaluru",null],["Mumbai",null],["Pune",null],["Chennai",null],["NCR",null]],
+ list:[["Embassy Manyata Business Park","Bengaluru"],["Embassy TechVillage","Bengaluru"],["Embassy GolfLinks Business Park","Bengaluru"],["Embassy One","Bengaluru"],["Embassy Business Hub","Bengaluru"],["First International Finance Center","Bengaluru"],["Embassy Splendid TechZone","Chennai"],["Embassy Galaxy","NCR"],["Embassy Oxygen","NCR"],["Embassy TechZone","Pune"],["Embassy Qubix","Pune"],["Embassy Quadron","Pune"],["Embassy 247","Mumbai"],["Embassy Express Towers","Mumbai"],["Four Seasons Bengaluru (hotel)","Bengaluru"],["Hilton at Embassy Manyata (hotel)","Bengaluru"],["Hilton at Embassy GolfLinks (hotel)","Bengaluru"],["Hilton Garden Inn at TechVillage (hotel)","Bengaluru"]],
+ link:["Embassy investor page","https://www.embassyofficeparks.com/investors/"]}},
+{s:"MINDSPACE",name:"Mindspace Business Parks REIT",short:"Mindspace",type:"Office",listed:"2020-08-07",issue:275,occ:92.3,wale:7.3,ltv:29.1,as:"Mar 2026",fl:1,
+ pf:{assets:"17 assets in 4 cities",area:"46.2 msf total (Aug 2026)",note:"Value split at March 2026 was Hyderabad 38.4%, Mumbai 34.7%, Chennai 14.2% and Pune 12.8%. The Chennai assets were bought in 2026 and are still leasing up. Committed occupancy was 92.1% after those deals.",
+ cities:[["Hyderabad",38.4],["Mumbai",34.7],["Chennai",14.2],["Pune",12.8]],
+ list:[["Mindspace Airoli East","Mumbai"],["Mindspace Airoli West","Mumbai"],["Paradigm Mindspace Malad","Mumbai"],["The Square, Avenue 61 (BKC)","Mumbai"],["The Square, Avenue 98 (BKC Annex)","Mumbai"],["Ascent, Worli","Mumbai"],["Mindspace Madhapur","Hyderabad"],["Mindspace Pocharam","Hyderabad"],["Commerzone Raidurg","Hyderabad"],["The Square, 110 Financial District","Hyderabad"],["Commerzone Yerawada","Pune"],["The Square Signature Business Chambers","Pune"],["Gera Commerzone Kharadi","Pune"],["Pune IT Building","Pune"],["Commerzone Porur","Chennai"],["Commerzone Pallikaranai","Chennai"],["One Radial","Chennai"]],
+ link:["Mindspace filings","https://www.mindspacereit.com/investor-relations/stock-exchange-filings"]}},
+{s:"BIRET",name:"Brookfield India Real Estate Trust",short:"Brookfield",type:"Office",listed:"2021-02-16",issue:275,occ:93,wale:6.9,ltv:26.7,as:"Mar 2026",fl:1,
+ pf:{assets:"10 assets in 6 markets",area:"37.1 msf",note:"Occupancy and WALE per asset are committed figures at 31 March 2026 from the FY26 annual report. Worldmark and the Airtel Center and Pavilion Mall assets are in the report but not shown here.",
+ cities:[["Mumbai",null],["Delhi NCR",null],["Gurugram",null],["Noida",null],["Kolkata",null],["Bengaluru",null]],
+ list:[["Downtown Powai, Commercial/IT Park","Mumbai",95,3.9],["Downtown Powai, SEZ","Mumbai",96,9.1],["Candor TechSpace G1","Gurugram",89,6.3],["Candor TechSpace G2","Gurugram",83,8.1],["Candor TechSpace N1","Noida",98,7.8],["Candor TechSpace N2","Noida",94,6.9],["Candor TechSpace K1","Kolkata",99,8.9],["Arliga Ecoworld","Bengaluru",94,6.1]],
+ link:["Brookfield FY26 annual report","https://webview.brookfieldindiareit.in/annualreportFY2026/"]}},
+{s:"NXST",name:"Nexus Select Trust",short:"Nexus Select",type:"Retail",listed:"2023-05-19",issue:100,occ:97,wale:4.5,ltv:18,as:"Mar 2026",fl:0,
+ pf:{assets:"19 malls, 3 offices, 3 hotels",area:"10.7 msf retail portfolio",note:"India's first listed retail REIT. 97% retail occupancy at March 2026, FY26 tenant sales above ₹143 bn. Per-mall area is not on the website.",
+ cities:[["Bengaluru",null],["Delhi",null],["Chandigarh",null],["Navi Mumbai",null],["Ahmedabad",null],["Hyderabad",null],["Chennai",null],["Pune",null],["Indore",null],["Others",null]],
+ list:[["Nexus Select Citywalk","Delhi"],["Nexus Elante","Chandigarh"],["Nexus Seawoods","Navi Mumbai"],["Nexus Ahmedabad One","Ahmedabad"],["Nexus Hyderabad","Hyderabad"],["Nexus Koramangala","Bengaluru"],["Nexus Shantiniketan","Bengaluru"],["Nexus Whitefield","Bengaluru"],["Nexus Vega City","Bengaluru"],["Nexus Vijaya","Chennai"],["Nexus Westend","Pune"],["Treasure Island","Indore"],["Nexus Indore Central","Indore"],["Nexus Esplanade","Bhubaneswar"],["Nexus Celebration","Udaipur"],["Fiza by Nexus","Mangaluru"],["Nexus Centre City","Mysuru"],["Nexus Amritsar","Amritsar"],["MBD Complex","Ludhiana"]],
+ link:["Nexus results and publications","https://www.nexusselecttrust.com/results-publications"]}},
+{s:"KRT",name:"Knowledge Realty Trust",short:"Knowledge Realty",type:"Office",listed:"2025-08-18",issue:100,occ:93,wale:7.7,ltv:18,as:"Sep 2026",fl:1,
+ pf:{assets:"29 office assets in 6 locations",area:"46.5 msf total, about 37 msf operating",note:"Six city-centre offices and 23 business parks. Share of gross asset value: Bengaluru 32%, Mumbai 33%, Hyderabad 31%, Chennai 2%, Gurugram 2%, GIFT City 1%. Hyderabad is about 99% occupied. Only the larger named assets are listed below.",
+ cities:[["Mumbai",33],["Bengaluru",32],["Hyderabad",31],["Chennai",2],["Gurugram",2],["GIFT City",1]],
+ list:[["Sattva Knowledge City (8.1 msf)","Hyderabad"],["Sattva Knowledge Park (3.3 msf)","Hyderabad"],["Sattva Global City","Bengaluru"],["Cessna Business Park","Bengaluru"],["One BKC","Mumbai"],["One World Center","Mumbai"],["One International Center","Mumbai"],["One Unity Center","Mumbai"],["Kosmo One (1.9 msf)","Chennai"],["Fintech One","GIFT City"]],
+ link:["Knowledge Realty Trust","https://www.knowledgerealtytrust.com/"]}},
+{s:"BAGMANE",name:"Bagmane Prime Office REIT",short:"Bagmane",type:"Office",listed:"2026-05-14",issue:100,occ:99,wale:6.1,ltv:4,as:"Sep 2026",fl:1,
+ pf:{assets:"6 business parks in Bengaluru",area:"20.3 msf total, 16.7 msf completed",note:"All six parks are in Bengaluru. Committed occupancy 99%, GCC share 93%, mark to market potential 18%, gross asset value ₹416 bn per the first half-yearly report. Per-park area and occupancy are from the IPO data at December 2025.",
+ cities:[["Bengaluru",100]],
+ list:[["Bagmane World Technology Centre","Bengaluru",98.2,null,"4.5 msf"],["Bagmane Constellation Business Park","Bengaluru",100,null,"5.0 msf"],["Bagmane Tech Park","Bengaluru",98.7,null,"4.4 msf"],["Bagmane Cosmos Business Park","Bengaluru",94.2,null,"3.6 msf"],["Luxor, Bagmane Capital Tech Park","Bengaluru",100,null,"1.0 msf"],["Bagmane Rio Business Park","Bengaluru",100,null,"1.1 msf"]],
+ link:["Bagmane investors","https://www.bagmanereit.com/investors/"]}}
+];
+let LIVE=null,mode='tr',sortKey='si',asc=false;
+const $=s=>document.querySelector(s);
+const f1=v=>v==null?'–':(v>0?'+':'')+v.toFixed(1)+'%';
+const cl=v=>v==null?'na':(v>=0?'pos':'neg');
+const RK=[['m6','6M'],['y1','1Y'],['y3','3Y a year'],['si','Since listing a year']];
+const yrs=r=>(Date.parse(LIVE.priceDate+'T00:00:00Z')-Date.parse(r.listed+'T00:00:00Z'))/864e5/365;
+const per=(r,k)=>k==='y3'?3:k==='si'?yrs(r):1;
+const ann=(c,y)=>y>=1?((Math.pow(1+c/100,1/y)-1)*100):c;
+const val=(r,k)=>{const x=LIVE.reits[r.s].ret[k];if(!x)return null;const c=x[mode==='tr'?1:0];return k==='y3'||k==='si'?ann(c,per(r,k)):c};
+function parse(str){return str.split(';').map(p=>{const a=p.split(',');const d='20'+a[0].slice(0,2)+'-'+a[0].slice(2,4)+'-'+a[0].slice(4,6);return{d,t:Date.parse(d+'T00:00:00Z'),p:+a[1],r:+a[2]}})}
+function fmtD(d){return new Date(d+'T00:00:00Z').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})}
+function hdr(){return '<h1>Thefynprint REIT screener</h1><p class="sub">The six listed REITs in India, with price and total returns.</p><div class="live"><span class="dot"></span>Prices as of '+fmtD(LIVE.priceDate)+' · refreshed every week</div>'}
+function list(){
+ let rows=REITS.slice().sort((a,b)=>{if(sortKey==='name')return asc?a.short.localeCompare(b.short):b.short.localeCompare(a.short);let x,y;if(sortKey==='yld'){x=LIVE.reits[a.s].yld;y=LIVE.reits[b.s].yld}else if(sortKey==='price'){x=LIVE.reits[a.s].price;y=LIVE.reits[b.s].price}else{x=val(a,sortKey);y=val(b,sortKey)}x=x==null?-1e9:x;y=y==null?-1e9:y;return asc?x-y:y-x});
+ const th=(k,l)=>'<th data-k="'+k+'" class="'+(sortKey===k?'s'+(asc?' asc':''):'')+'">'+l+'</th>';
+ $('#app').innerHTML=hdr()+'<div class="bar"><div class="seg" id="mseg"><button data-m="tr" class="'+(mode==='tr'?'on':'')+'">Total return</button><button data-m="px" class="'+(mode==='px'?'on':'')+'">Price return</button></div><span class="hint" style="margin:0">Tap a REIT for its factsheet. Tap a column to sort.</span></div>'+
+ '<div class="tw"><table><thead><tr>'+th('name','REIT')+th('price','Price ₹')+th('yld','Yield')+RK.map(x=>th(x[0],x[1])).join('')+'</tr></thead><tbody>'+
+ rows.map(r=>{const L=LIVE.reits[r.s];return '<tr data-s="'+r.s+'"><td class="nm"><b>'+r.short+'</b><span>'+r.type+' · listed '+new Date(r.listed).getFullYear()+'</span></td><td>'+L.price.toFixed(2)+'</td><td>'+(L.yld==null?'<span class="na">–</span>':L.yld.toFixed(2)+'%')+'</td>'+RK.map(x=>{const v=val(r,x[0]);return '<td class="'+cl(v)+'">'+f1(v)+'</td>'}).join('')+'</tr>'}).join('')+'</tbody></table></div>'+
+ '<p class="hint">'+(mode==='tr'?'Total return includes distributions reinvested.':'Price return counts only the change in unit price.')+' 6M and 1Y are the return over the period. 3Y and since listing are shown per year (annualised). A REIT listed for under a year shows its return so far, not annualised. A dash means not listed that long.</p>';
+ document.querySelectorAll('th').forEach(t=>t.onclick=()=>{const k=t.dataset.k;if(sortKey===k)asc=!asc;else{sortKey=k;asc=k==='name'}list()});
+ document.querySelectorAll('#mseg button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;list()});
+ document.querySelectorAll('tbody tr').forEach(t=>t.onclick=()=>{location.hash=t.dataset.s});
+ $('#gloss').style.display='';
+}
+function chart(r,win){
+ const L=LIVE.reits[r.s],all=parse(L.ser),end=all[all.length-1];
+ let pts;
+ if(win==='si'){pts=all.map(x=>({d:x.d,t:x.t,p:x.p/r.issue*100,r:x.r}));}
+ else{const e=new Date(end.t);const m={m6:[6,0],y1:[0,1],y3:[0,3]}[win];if(m[0])e.setUTCMonth(e.getUTCMonth()-m[0]);if(m[1])e.setUTCFullYear(e.getUTCFullYear()-m[1]);const sub=all.filter(x=>x.t>=e.getTime());const b=sub[0];pts=sub.map(x=>({d:x.d,t:x.t,p:x.p/b.p*100,r:x.r/b.r*100}));}
+ const W=640,H=270,pl=44,pr=14,pt=12,pb=26;
+ const lo=Math.min(...pts.map(x=>Math.min(x.p,x.r))),hi=Math.max(...pts.map(x=>Math.max(x.p,x.r)));
+ const step=(hi-lo)>150?50:(hi-lo)>60?20:(hi-lo)>25?10:5;const y0=Math.floor(lo/step)*step,y1=Math.ceil(hi/step)*step;
+ const t0=pts[0].t,t1=pts[pts.length-1].t;
+ const X=t=>pl+(t-t0)/(t1-t0||1)*(W-pl-pr),Y=v=>pt+(1-(v-y0)/(y1-y0||1))*(H-pt-pb);
+ let g='';for(let v=y0;v<=y1;v+=step){g+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="var(--line)"/><text x="'+(pl-6)+'" y="'+(Y(v)+4)+'" text-anchor="end" font-size="11" fill="var(--mute)">'+v+'</text>'}
+ if(y0<100&&y1>100)g+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+Y(100)+'" y2="'+Y(100)+'" stroke="var(--mute)" stroke-dasharray="3 3"/>';
+ for(let i=0;i<4;i++){const t=t0+(t1-t0)*i/3;const dd=new Date(t).toLocaleDateString('en-IN',{month:'short',year:'2-digit',timeZone:'UTC'});g+='<text x="'+X(t)+'" y="'+(H-6)+'" text-anchor="'+(i===0?'start':i===3?'end':'middle')+'" font-size="11" fill="var(--mute)">'+dd+'</text>'}
+ const path=k=>pts.map((x,i)=>(i?'L':'M')+X(x.t).toFixed(1)+' '+Y(x[k]).toFixed(1)).join('');
+ const last=pts[pts.length-1];
+ const svg='<svg viewBox="0 0 '+W+' '+H+'" id="ch" role="img" aria-label="Value of 100 rupees invested, total return and price only">'+g+'<path d="'+path('p')+'" fill="none" stroke="var(--px)" stroke-width="2"/><path d="'+path('r')+'" fill="none" stroke="var(--tr)" stroke-width="2.5"/><circle cx="'+X(last.t)+'" cy="'+Y(last.r)+'" r="4" fill="var(--tr)"/><circle cx="'+X(last.t)+'" cy="'+Y(last.p)+'" r="4" fill="var(--px)"/><line id="cur" y1="'+pt+'" y2="'+(H-pb)+'" stroke="var(--mute)" style="display:none"/></svg>';
+ return {svg,pts,X,W};
+}
+function fact(sym){
+ const r=REITS.find(x=>x.s===sym);if(!r){location.hash='';return}
+ const L=LIVE.reits[sym],p=r.pf,rt=L.ret;
+ const avail=w=>w==='si'||!!rt[w];
+ let win='si';
+ const tiles=RK.map(x=>{const k=x[0],v=rt[k];const y=per(r,k);const an=(k==='y3'||k==='si')&&y>=1;const g=i=>an?ann(v[i],y):v[i];const lab=x[1].replace(' a year','')+(an?' · per year':'');return '<div class="tile"><div class="l">'+lab+'</div>'+(v?'<div class="v '+cl(g(1))+'">'+f1(g(1))+'</div><div class="p">Price only '+f1(g(0))+(an?'<br>Total over the period '+f1(v[1]):'')+'</div>':'<div class="v na">–</div><div class="p">Not listed that long</div>')+'</div>'}).join('');
+ const ys=L.yld==null?'<span class="na">–</span>':L.yld.toFixed(2)+'%';
+ const mix=p.cities.some(c=>c[1]!=null)?'<div class="mix">'+p.cities.map(c=>'<div class="r"><span class="n">'+c[0]+'</span><span class="b" style="width:'+(c[1]*2)+'px"></span><span>'+c[1]+'%</span></div>').join('')+'</div><p class="hint">Share of asset value or gross asset value as reported.</p>':'<p class="hint">Cities: '+p.cities.map(c=>c[0]).join(', ')+'. A city split is not published on the website.</p>';
+ const hasDet=p.list.some(a=>a.length>2);
+ const rowsA=p.list.map(a=>'<tr><td>'+a[0]+'</td><td style="text-align:left">'+a[1]+'</td>'+(hasDet?'<td>'+(a[4]||'–')+'</td><td>'+(a[2]!=null?a[2]+'%':'–')+'</td><td>'+(a[3]!=null?a[3]:'–')+'</td>':'')+'</tr>').join('');
+ const dist=L.dist.map(d=>'<tr><td>'+d[0]+'</td><td>₹ '+d[1].toFixed(2)+'</td></tr>').join('');
+ $('#app').innerHTML='<a class="back" href="#">← All REITs</a><div class="fh"><div><h1>'+r.name+'</h1><p class="sub">NSE: '+r.s+' · '+r.type+' REIT · listed '+fmtD(r.listed)+' at ₹'+r.issue+'</p></div><div style="text-align:right"><div class="px">₹'+L.price.toFixed(2)+'</div><div class="hint" style="margin:0">as of '+fmtD(LIVE.priceDate)+'</div></div></div>'+
+ '<div class="tiles">'+tiles+'</div>'+
+ '<div class="card"><div class="bar" style="margin-top:0"><div class="seg" id="wseg">'+RK.map(x=>'<button data-w="'+x[0]+'" '+(avail(x[0])?'':'disabled ')+'class="'+(x[0]==='si'?'on':'')+'">'+x[1].replace(' a year','')+'</button>').join('')+'</div></div><div class="chartbox" id="cb"></div><div class="legend"><span><i style="background:var(--tr)"></i>Total return</span><span><i style="background:var(--px)"></i>Price only</span><span>Value of ₹100 invested at the start</span></div></div>'+
+ '<h2>Key numbers</h2><div class="card stats"><div class="stat"><div class="l">Yield, last 12 months</div><div class="v">'+ys+'</div></div><div class="stat"><div class="l">Paid in last 12 months</div><div class="v">₹ '+L.ttm.toFixed(2)+'</div></div><div class="stat"><div class="l">Paid since listing</div><div class="v">₹ '+L.sumDist.toFixed(2)+'</div></div><div class="stat"><div class="l">Max drawdown</div><div class="v neg">'+L.mdd.toFixed(1)+'%</div></div><div class="stat"><div class="l">Volatility, 1 year</div><div class="v">'+L.vol.toFixed(1)+'%</div></div><div class="stat"><div class="l">Occupancy'+(r.fl?' †':'')+'</div><div class="v">'+r.occ+'%</div></div><div class="stat"><div class="l">WALE'+(r.fl?' †':'')+'</div><div class="v">'+r.wale+' yrs</div></div><div class="stat"><div class="l">LTV'+(r.fl?' †':'')+'</div><div class="v">'+r.ltv+'%</div></div></div>'+
+ '<h2>Portfolio</h2><div class="card"><p style="margin:0 0 6px"><b>'+p.assets+'</b> · '+p.area+'</p><p class="hint" style="margin:0 0 12px">'+p.note+'</p><div class="two"><div><b>Where the assets are</b>'+mix+'</div><div><b>Last distributions</b><div class="tw" style="margin-top:8px"><table class="sm"><tbody>'+dist+'</tbody></table></div></div></div></div>'+
+ '<div class="tw" style="margin-top:12px"><table class="sm"><thead><tr><th style="text-align:left">Asset</th><th style="text-align:left">City</th>'+(hasDet?'<th>Area</th><th>Occupancy</th><th>WALE</th>':'')+'</tr></thead><tbody>'+rowsA+'</tbody></table></div>'+
+ '<p class="hint">Source: <a href="'+p.link[1]+'" target="_blank" rel="noopener">'+p.link[0]+'</a>. Occupancy, WALE and LTV as of '+r.as+'.</p>';
+ const draw=()=>{const c=chart(r,win);$('#cb').innerHTML=c.svg+'<div class="tip" id="tip"></div>';const svg=$('#ch'),cur=$('#cur'),tip=$('#tip');
+  svg.addEventListener('pointermove',e=>{const b=svg.getBoundingClientRect();const x=(e.clientX-b.left)/b.width*c.W;let bi=0,bd=1e9;c.pts.forEach((q,i)=>{const dx=Math.abs(c.X(q.t)-x);if(dx<bd){bd=dx;bi=i}});const q=c.pts[bi];cur.setAttribute('x1',c.X(q.t));cur.setAttribute('x2',c.X(q.t));cur.style.display='';tip.style.display='block';tip.innerHTML=fmtD(q.d)+'<br>Total ₹'+q.r.toFixed(0)+' · Price ₹'+q.p.toFixed(0);const px=c.X(q.t)/c.W*b.width;tip.style.left=Math.min(Math.max(px-60,0),b.width-130)+'px';tip.style.top='4px'});
+  svg.addEventListener('pointerleave',()=>{cur.style.display='none';tip.style.display='none'})};
+ draw();
+ document.querySelectorAll('#wseg button').forEach(b=>b.onclick=()=>{win=b.dataset.w;document.querySelectorAll('#wseg button').forEach(x=>x.classList.toggle('on',x===b));draw()});
+ window.scrollTo(0,0);
+}
+function route(){if(!LIVE)return;const h=decodeURIComponent(location.hash.slice(1));if(h)fact(h);else list()}
+window.addEventListener('hashchange',route);
+fetch('live.json?'+Date.now()).then(r=>r.json()).then(j=>{LIVE=j;route()}).catch(()=>{$('#app').innerHTML='<h1>Thefynprint REIT screener</h1><p class="sub">Could not load the latest data. Please refresh.</p>'});
+</script>
+</body>
+</html>
