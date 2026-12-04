@@ -22,7 +22,7 @@ h2{font-size:18px;margin:34px 0 10px}
 .seg button.on{background:var(--ink);color:var(--bg)}
 .seg button:disabled{opacity:.4;cursor:not-allowed}
 .tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--card)}
-table{border-collapse:collapse;width:100%;min-width:640px}
+table{border-collapse:collapse;width:100%;min-width:720px}
 th,td{padding:12px 12px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)}
 th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:var(--card)}
 th{font-size:12px;font-weight:600;color:var(--mute);cursor:pointer;user-select:none}
@@ -135,7 +135,7 @@ let LIVE=null,mode='tr',sortKey='si',asc=false;
 const $=s=>document.querySelector(s);
 const f1=v=>v==null?'–':(v>0?'+':'')+v.toFixed(1)+'%';
 const cl=v=>v==null?'na':(v>=0?'pos':'neg');
-const RK=[['m6','6M'],['y1','1Y'],['y3','3Y p.a.'],['si','Since listing p.a.']];
+const RK=[['m6','6M'],['y1','1Y'],['y3','3Y'],['si','Since listing']];
 const yrs=r=>(Date.parse(LIVE.priceDate+'T00:00:00Z')-Date.parse(r.listed+'T00:00:00Z'))/864e5/365;
 const per=(r,k)=>k==='y3'?3:k==='si'?yrs(r):1;
 const ann=(c,y)=>y>=1?((Math.pow(1+c/100,1/y)-1)*100):c;
@@ -144,11 +144,11 @@ function parse(str){return str.split(';').map(p=>{const a=p.split(',');const d='
 function fmtD(d){return new Date(d+'T00:00:00Z').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})}
 function hdr(){return '<h1>Thefynprint REIT screener</h1><p class="sub">The six listed REITs in India, with price and total returns.</p><div class="live"><span class="dot"></span>Prices as of '+fmtD(LIVE.priceDate)+' · refreshed every week</div>'}
 function list(){
- let rows=REITS.slice().sort((a,b)=>{if(sortKey==='name')return asc?a.short.localeCompare(b.short):b.short.localeCompare(a.short);let x,y;if(sortKey==='yld'){x=LIVE.reits[a.s].yld;y=LIVE.reits[b.s].yld}else if(sortKey==='price'){x=LIVE.reits[a.s].price;y=LIVE.reits[b.s].price}else{x=val(a,sortKey);y=val(b,sortKey)}x=x==null?-1e9:x;y=y==null?-1e9:y;return asc?x-y:y-x});
+ let rows=REITS.slice().sort((a,b)=>{if(sortKey==='name')return asc?a.short.localeCompare(b.short):b.short.localeCompare(a.short);let x,y;if(sortKey==='yld'){x=LIVE.reits[a.s].yld;y=LIVE.reits[b.s].yld}else if(sortKey==='listed'){x=Date.parse(a.listed);y=Date.parse(b.listed)}else if(sortKey==='price'){x=LIVE.reits[a.s].price;y=LIVE.reits[b.s].price}else{x=val(a,sortKey);y=val(b,sortKey)}x=x==null?-1e9:x;y=y==null?-1e9:y;return asc?x-y:y-x});
  const th=(k,l)=>'<th data-k="'+k+'" class="'+(sortKey===k?'s'+(asc?' asc':''):'')+'">'+l+'</th>';
  $('#app').innerHTML=hdr()+'<div class="bar"><div class="seg" id="mseg"><button data-m="tr" class="'+(mode==='tr'?'on':'')+'">Total return</button><button data-m="px" class="'+(mode==='px'?'on':'')+'">Price return</button></div><span class="hint" style="margin:0">Tap a REIT for its factsheet. Tap a column to sort.</span></div>'+
- '<div class="tw"><table><thead><tr>'+th('name','REIT')+th('price','Price ₹')+th('yld','Yield')+RK.map(x=>th(x[0],x[1])).join('')+'</tr></thead><tbody>'+
- rows.map(r=>{const L=LIVE.reits[r.s];return '<tr data-s="'+r.s+'"><td class="nm"><b>'+r.short+'</b><span>'+r.type+' · listed '+new Date(r.listed).getFullYear()+'</span></td><td>'+L.price.toFixed(2)+'</td><td>'+(L.yld==null?'<span class="na">–</span>':L.yld.toFixed(2)+'%')+'</td>'+RK.map(x=>{const v=val(r,x[0]);return '<td class="'+cl(v)+'">'+f1(v)+'</td>'}).join('')+'</tr>'}).join('')+'</tbody></table></div>'+
+ '<div class="tw"><table><thead><tr>'+th('name','REIT')+th('listed','Listed')+th('price','Price ₹')+th('yld','Yield')+RK.map(x=>th(x[0],x[1])).join('')+'</tr></thead><tbody>'+
+ rows.map(r=>{const L=LIVE.reits[r.s];return '<tr data-s="'+r.s+'"><td class="nm"><b>'+r.short+'</b><span>'+r.type+'</span></td><td>'+new Date(r.listed+'T00:00:00Z').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})+'</td><td>'+L.price.toFixed(2)+'</td><td>'+(L.yld==null?'<span class="na">–</span>':L.yld.toFixed(2)+'%')+'</td>'+RK.map(x=>{const v=val(r,x[0]);return '<td class="'+cl(v)+'">'+f1(v)+'</td>'}).join('')+'</tr>'}).join('')+'</tbody></table></div>'+
  '<p class="hint">'+(mode==='tr'?'Total return includes distributions reinvested.':'Price return counts only the change in unit price.')+' 6M and 1Y are the return over the period. 3Y and since listing are shown per year (annualised). A REIT listed for under a year shows its return so far, not annualised. A dash means not listed that long.</p>';
  document.querySelectorAll('th').forEach(t=>t.onclick=()=>{const k=t.dataset.k;if(sortKey===k)asc=!asc;else{sortKey=k;asc=k==='name'}list()});
  document.querySelectorAll('#mseg button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;list()});
@@ -178,7 +178,7 @@ function fact(sym){
  const L=LIVE.reits[sym],p=r.pf,rt=L.ret;
  const avail=w=>w==='si'||!!rt[w];
  let win='si';
- const tiles=RK.map(x=>{const k=x[0],v=rt[k];const y=per(r,k);const an=(k==='y3'||k==='si')&&y>=1;const g=i=>an?ann(v[i],y):v[i];const lab=x[1].replace(' p.a.','')+(an?' · per year':'');return '<div class="tile"><div class="l">'+lab+'</div>'+(v?'<div class="v '+cl(g(1))+'">'+f1(g(1))+'</div><div class="p">Price only '+f1(g(0))+(an?'<br>Total over the period '+f1(v[1]):'')+'</div>':'<div class="v na">–</div><div class="p">Not listed that long</div>')+'</div>'}).join('');
+ const tiles=RK.map(x=>{const k=x[0],v=rt[k];const y=per(r,k);const an=(k==='y3'||k==='si')&&y>=1;const g=i=>an?ann(v[i],y):v[i];const lab=x[1]+(an?' · per year':'');return '<div class="tile"><div class="l">'+lab+'</div>'+(v?'<div class="v '+cl(g(1))+'">'+f1(g(1))+'</div><div class="p">Price only '+f1(g(0))+(an?'<br>Total over the period '+f1(v[1]):'')+'</div>':'<div class="v na">–</div><div class="p">Not listed that long</div>')+'</div>'}).join('');
  const ys=L.yld==null?'<span class="na">–</span>':L.yld.toFixed(2)+'%';
  const mix=p.cities.some(c=>c[1]!=null)?'<div class="mix">'+p.cities.map(c=>'<div class="r"><span class="n">'+c[0]+'</span><span class="b" style="width:'+(c[1]*2)+'px"></span><span>'+c[1]+'%</span></div>').join('')+'</div><p class="hint">Share of asset value or gross asset value as reported.</p>':'<p class="hint">Cities: '+p.cities.map(c=>c[0]).join(', ')+'. A city split is not published on the website.</p>';
  const hasDet=p.list.some(a=>a.length>2);
@@ -186,7 +186,7 @@ function fact(sym){
  const dist=L.dist.map(d=>'<tr><td>'+d[0]+'</td><td>₹ '+d[1].toFixed(2)+'</td></tr>').join('');
  $('#app').innerHTML='<a class="back" href="#">← All REITs</a><div class="fh"><div><h1>'+r.name+'</h1><p class="sub">NSE: '+r.s+' · '+r.type+' REIT · listed '+fmtD(r.listed)+' at ₹'+r.issue+'</p></div><div style="text-align:right"><div class="px">₹'+L.price.toFixed(2)+'</div><div class="hint" style="margin:0">as of '+fmtD(LIVE.priceDate)+'</div></div></div>'+
  '<div class="tiles">'+tiles+'</div>'+
- '<div class="card"><div class="bar" style="margin-top:0"><div class="seg" id="wseg">'+RK.map(x=>'<button data-w="'+x[0]+'" '+(avail(x[0])?'':'disabled ')+'class="'+(x[0]==='si'?'on':'')+'">'+x[1].replace(' p.a.','')+'</button>').join('')+'</div></div><div class="chartbox" id="cb"></div><div class="legend"><span><i style="background:var(--tr)"></i>Total return</span><span><i style="background:var(--px)"></i>Price only</span><span>Value of ₹100 invested at the start</span></div></div>'+
+ '<div class="card"><div class="bar" style="margin-top:0"><div class="seg" id="wseg">'+RK.map(x=>'<button data-w="'+x[0]+'" '+(avail(x[0])?'':'disabled ')+'class="'+(x[0]==='si'?'on':'')+'">'+x[1]+'</button>').join('')+'</div></div><div class="chartbox" id="cb"></div><div class="legend"><span><i style="background:var(--tr)"></i>Total return</span><span><i style="background:var(--px)"></i>Price only</span><span>Value of ₹100 invested at the start</span></div></div>'+
  '<h2>Key numbers</h2><div class="card stats"><div class="stat"><div class="l">Yield, last 12 months</div><div class="v">'+ys+'</div></div><div class="stat"><div class="l">Paid in last 12 months</div><div class="v">₹ '+L.ttm.toFixed(2)+'</div></div><div class="stat"><div class="l">Paid since listing</div><div class="v">₹ '+L.sumDist.toFixed(2)+'</div></div><div class="stat"><div class="l">Max drawdown</div><div class="v neg">'+L.mdd.toFixed(1)+'%</div></div><div class="stat"><div class="l">Volatility, 1 year</div><div class="v">'+L.vol.toFixed(1)+'%</div></div><div class="stat"><div class="l">Occupancy'+(r.fl?' †':'')+'</div><div class="v">'+r.occ+'%</div></div><div class="stat"><div class="l">WALE'+(r.fl?' †':'')+'</div><div class="v">'+r.wale+' yrs</div></div><div class="stat"><div class="l">LTV'+(r.fl?' †':'')+'</div><div class="v">'+r.ltv+'%</div></div></div>'+
  '<h2>Portfolio</h2><div class="card"><p style="margin:0 0 6px"><b>'+p.assets+'</b> · '+p.area+'</p><p class="hint" style="margin:0 0 12px">'+p.note+'</p><div class="two"><div><b>Where the assets are</b>'+mix+'</div><div><b>Last distributions</b><div class="tw" style="margin-top:8px"><table class="sm"><tbody>'+dist+'</tbody></table></div></div></div></div>'+
  '<div class="tw" style="margin-top:12px"><table class="sm"><thead><tr><th style="text-align:left">Asset</th><th style="text-align:left">City</th>'+(hasDet?'<th>Area</th><th>Occupancy</th><th>WALE</th>':'')+'</tr></thead><tbody>'+rowsA+'</tbody></table></div>'+
