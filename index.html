@@ -65,8 +65,13 @@ details.q p{margin:8px 0 0;color:var(--mute)}
 dl{margin:10px 0 0}dt{font-weight:600;margin-top:12px}dd{margin:2px 0 0;color:var(--mute)}
 .notes{font-size:13px;color:var(--mute)}.notes li{margin:6px 0}
 @media(max-width:720px){.tiles{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}h1{font-size:23px}}
-select{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:6px 8px;font:inherit;font-size:13px}
-.bar .hint{display:flex;align-items:center;gap:8px}
+.chip,.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:13px;cursor:pointer}
+.chip{border-radius:999px;padding:5px 12px}
+.btn{border-radius:8px;padding:7px 12px}
+.chip.on,.btn.go{background:var(--ink);color:var(--bg)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.dot2{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px}
+.nm input{margin-right:6px}
 </style>
 </head>
 <body>
@@ -137,7 +142,7 @@ const REITS=[
  list:[["Bagmane World Technology Centre","Bengaluru",98.2,null,"4.5 msf"],["Bagmane Constellation Business Park","Bengaluru",100,null,"5.0 msf"],["Bagmane Tech Park","Bengaluru",98.7,null,"4.4 msf"],["Bagmane Cosmos Business Park","Bengaluru",94.2,null,"3.6 msf"],["Luxor, Bagmane Capital Tech Park","Bengaluru",100,null,"1.0 msf"],["Bagmane Rio Business Park","Bengaluru",100,null,"1.1 msf"]],
  link:["Bagmane investors","https://www.bagmanereit.com/investors/"]}}
 ];
-let LIVE=null,mode='tr',sortKey='si',asc=false;
+let LIVE=null,mode='tr',sortKey='si',asc=false,cmpMode=false,sel=[];const PAL=['#3b6fd4','#e0a526','#0b9a63','#d4483b','#8a5fd0','#17a2b8'];
 const $=s=>document.querySelector(s);
 const f1=v=>v==null?'–':(v>0?'+':'')+v.toFixed(1)+'%';
 const cl=v=>v==null?'na':(v>=0?'pos':'neg');
@@ -152,29 +157,37 @@ function hdr(){return '<h1>Thefynprint REIT screener</h1><p class="sub">The six 
 function list(){
  let rows=REITS.slice().sort((a,b)=>{if(sortKey==='name')return asc?a.short.localeCompare(b.short):b.short.localeCompare(a.short);let x,y;if(sortKey==='yld'){x=LIVE.reits[a.s].yld;y=LIVE.reits[b.s].yld}else if(sortKey==='listed'){x=Date.parse(a.listed);y=Date.parse(b.listed)}else if(sortKey==='price'){x=LIVE.reits[a.s].price;y=LIVE.reits[b.s].price}else{x=val(a,sortKey);y=val(b,sortKey)}x=x==null?-1e9:x;y=y==null?-1e9:y;return asc?x-y:y-x});
  const th=(k,l)=>'<th data-k="'+k+'" class="'+(sortKey===k?'s'+(asc?' asc':''):'')+'">'+l+'</th>';
- $('#app').innerHTML=hdr()+'<div class="bar"><div class="seg" id="mseg"><button data-m="tr" class="'+(mode==='tr'?'on':'')+'">Total return</button><button data-m="px" class="'+(mode==='px'?'on':'')+'">Price return</button></div><span class="hint" style="margin:0">Tap a REIT for its factsheet. Tap a column to sort.</span></div>'+
+ $('#app').innerHTML=hdr()+'<div class="bar"><div class="seg" id="mseg"><button data-m="tr" class="'+(mode==='tr'?'on':'')+'">Total return</button><button data-m="px" class="'+(mode==='px'?'on':'')+'">Price return</button></div><span class="hint" style="margin:0">'+(cmpMode?'Tick two or more REITs to compare.':'Tap a REIT for its factsheet. Tap a column to sort.')+'</span><span style="margin-left:auto;display:flex;gap:8px">'+(cmpMode?'<button class="btn go" id="cgo" '+(sel.length>=2?'':'disabled')+'>Compare '+sel.length+' selected</button><button class="btn" id="cx">Cancel</button>':'<button class="btn" id="cbt">Compare REITs</button>')+'</span></div>'+
  '<div class="tw"><table><thead><tr>'+th('name','REIT')+th('listed','Listed')+th('price','Price ₹')+th('yld','Yield')+RK.map(x=>th(x[0],x[1])).join('')+'</tr></thead><tbody>'+
- rows.map(r=>{const L=LIVE.reits[r.s];return '<tr data-s="'+r.s+'"><td class="nm"><b>'+r.short+'</b><span>'+r.type+'</span></td><td>'+new Date(r.listed+'T00:00:00Z').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})+'</td><td>'+L.price.toFixed(2)+'</td><td>'+(L.yld==null?'<span class="na">–</span>':L.yld.toFixed(2)+'%')+'</td>'+RK.map(x=>{const v=val(r,x[0]);return '<td class="'+cl(v)+'">'+f1(v)+'</td>'}).join('')+'</tr>'}).join('')+'</tbody></table></div>'+
+ rows.map(r=>{const L=LIVE.reits[r.s];return '<tr data-s="'+r.s+'"><td class="nm"><b>'+(cmpMode?'<input type="checkbox" '+(sel.includes(r.s)?'checked ':'')+'> ':'')+r.short+'</b><span>'+r.type+'</span></td><td>'+new Date(r.listed+'T00:00:00Z').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})+'</td><td>'+L.price.toFixed(2)+'</td><td>'+(L.yld==null?'<span class="na">–</span>':L.yld.toFixed(2)+'%')+'</td>'+RK.map(x=>{const v=val(r,x[0]);return '<td class="'+cl(v)+'">'+f1(v)+'</td>'}).join('')+'</tr>'}).join('')+'</tbody></table></div>'+
  '<p class="hint">'+(mode==='tr'?'Total return includes distributions reinvested.':'Price return counts only the change in unit price.')+' 6M and 1Y are the return over the period. 3Y, 5Y and since listing are shown per year (annualised). A REIT listed for under a year shows its return so far, not annualised. A dash means not listed that long. Yield is the last 12 months of distributions divided by today\'s price, so it looks back and moves with the price.</p>';
  document.querySelectorAll('th').forEach(t=>t.onclick=()=>{const k=t.dataset.k;if(sortKey===k)asc=!asc;else{sortKey=k;asc=k==='name'}list()});
  document.querySelectorAll('#mseg button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;list()});
- document.querySelectorAll('tbody tr').forEach(t=>t.onclick=()=>{location.hash=t.dataset.s});
+ document.querySelectorAll('tbody tr').forEach(t=>t.onclick=()=>{const s=t.dataset.s;if(!cmpMode){location.hash=s;return}sel=sel.includes(s)?sel.filter(x=>x!==s):sel.concat(s).slice(0,6);list()});
+ if($('#cbt'))$('#cbt').onclick=()=>{cmpMode=true;list()};
+ if($('#cx'))$('#cx').onclick=()=>{cmpMode=false;sel=[];list()};
+ if($('#cgo'))$('#cgo').onclick=()=>{location.hash='compare='+sel.join(',')};
  $('#gloss').style.display='';
 }
 function ser1(x){return parse(LIVE.reits[x.s].ser)}
 function atT(S,t){if(t<=S[0].t)return S[0];for(let i=1;i<S.length;i++){if(S[i].t>=t){const a=S[i-1],b=S[i],f=(t-a.t)/((b.t-a.t)||1);return{p:a.p+(b.p-a.p)*f,r:a.r+(b.r-a.r)*f}}}return S[S.length-1]}
+const cw={win:'si'};
+function hover(c){const svg=$('#ch'),cur=$('#cur'),tip=$('#tip');
+ svg.addEventListener('pointermove',e=>{const b=svg.getBoundingClientRect();const x=(e.clientX-b.left)/b.width*c.W;let bi=0,bd=1e9;c.pts.forEach((q,i)=>{const dx=Math.abs(c.X(q.t)-x);if(dx<bd){bd=dx;bi=i}});const q=c.pts[bi];cur.setAttribute('x1',c.X(q.t));cur.setAttribute('x2',c.X(q.t));cur.style.display='';tip.style.display='block';tip.innerHTML=c.tip(q);const px=c.X(q.t)/c.W*b.width;tip.style.left=Math.min(Math.max(px-tip.offsetWidth/2,0),b.width-tip.offsetWidth)+'px';tip.style.top='4px'});
+ svg.addEventListener('pointerleave',()=>{cur.style.display='none';tip.style.display='none'});}
 function chart(list,win){
- const two=list.length>1,S=list.map(ser1),end=S[0][S[0].length-1].t;
+ const multi=list.length>1,S=list.map(ser1),end=S[0][S[0].length-1].t;
  let start;
  if(win==='si')start=Math.max(...S.map(s=>s[0].t));
  else{const e=new Date(end);const m={m6:[6,0],y1:[0,1],y3:[0,3],y5:[0,5]}[win];if(m[0])e.setUTCMonth(e.getUTCMonth()-m[0]);if(m[1])e.setUTCFullYear(e.getUTCFullYear()-m[1]);start=e.getTime()}
- const ts=[...new Set([start].concat(...S.map(s=>s.filter(x=>x.t>=start).map(x=>x.t))))].sort((a,b)=>a-b);
- const base=S.map(s=>atT(s,start));
+ const S2=S.map((s,i)=>{const q=LIVE.reits[list[i].s].ret[win],e=s[s.length-1];return win!=='si'&&q?[{t:start,p:e.p/(1+q[0]/100),r:e.r/(1+q[1]/100)}].concat(s.filter(x=>x.t>start)):s});
+ const ts=[...new Set([start].concat(...S2.map(s=>s.filter(x=>x.t>=start).map(x=>x.t))))].sort((a,b)=>a-b);
+ const base=S2.map(s=>atT(s,start));
  const pts=ts.map(t=>{const d=new Date(t).toISOString().slice(0,10);let v;
-  if(two)v=S.map((s,i)=>atT(s,t).r/base[i].r*100);
-  else{const q=atT(S[0],t);v=win==='si'?[q.r,q.p/list[0].issue*100]:[q.r/base[0].r*100,q.p/base[0].p*100]}
+  if(multi)v=S2.map((s,i)=>atT(s,t).r/base[i].r*100);
+  else{const q=atT(S2[0],t);v=win==='si'?[q.r,q.p/list[0].issue*100]:[q.r/base[0].r*100,q.p/base[0].p*100]}
   return{t,d,v}});
- const lines=two?[{i:0,c:'var(--tr)',w:2.5},{i:1,c:'var(--acc)',w:2.5}]:[{i:1,c:'var(--px)',w:2},{i:0,c:'var(--tr)',w:2.5}];
+ const lines=multi?list.map((x,i)=>({i,c:PAL[i%PAL.length],w:2.5})):[{i:1,c:'var(--px)',w:2},{i:0,c:'var(--tr)',w:2.5}];
  const W=640,H=270,pl=44,pr=14,pt=12,pb=26;
  const all=pts.flatMap(x=>x.v);const lo=Math.min(...all),hi=Math.max(...all);
  const step=(hi-lo)>150?50:(hi-lo)>60?20:(hi-lo)>25?10:5;const y0=Math.floor(lo/step)*step,y1=Math.ceil(hi/step)*step;
@@ -187,8 +200,27 @@ function chart(list,win){
  const paths=lines.map(l=>'<path d="'+pts.map((x,i)=>(i?'L':'M')+X(x.t).toFixed(1)+' '+Y(x.v[l.i]).toFixed(1)).join('')+'" fill="none" stroke="'+l.c+'" stroke-width="'+l.w+'"/>').join('');
  const dots=lines.map(l=>'<circle cx="'+X(last.t)+'" cy="'+Y(last.v[l.i])+'" r="4" fill="'+l.c+'"/>').join('');
  const svg='<svg viewBox="0 0 '+W+' '+H+'" id="ch" role="img" aria-label="Value of 100 rupees invested">'+g+paths+dots+'<line id="cur" y1="'+pt+'" y2="'+(H-pb)+'" stroke="var(--mute)" style="display:none"/></svg>';
- const tip=q=>fmtD(q.d)+(two?'<br>'+list[0].short+' ₹'+q.v[0].toFixed(0)+' · '+list[1].short+' ₹'+q.v[1].toFixed(0):'<br>Total ₹'+q.v[0].toFixed(0)+' · Price ₹'+q.v[1].toFixed(0));
+ const tip=q=>fmtD(q.d)+(multi?list.map((x,i)=>'<br>'+x.short+' ₹'+q.v[i].toFixed(0)).join(''):'<br>Total ₹'+q.v[0].toFixed(0)+' · Price ₹'+q.v[1].toFixed(0));
  return {svg,pts,X,W,tip,start};
+}
+function cmpUI(el,list,st){
+ const avail=w=>w==='si'||list.every(x=>LIVE.reits[x.s].ret[w]);
+ if(!avail(st.win))st.win='si';
+ const c=chart(list,st.win),col=i=>PAL[i%PAL.length];
+ const legend=list.map((x,i)=>'<span><i style="background:'+col(i)+'"></i>'+x.short+'</span>').join('')+'<span>Total return, value of ₹100 at the start'+(st.win==='si'?' (from '+fmtD(new Date(c.start).toISOString().slice(0,10))+', when the latest one listed)':'')+'</span>';
+ const rows=list.map((x,i)=>'<tr><td><span class="dot2" style="background:'+col(i)+'"></span>'+x.short+'</td>'+RK.map(k=>{const v=val(x,k[0]);return '<td class="'+cl(v)+'">'+f1(v)+'</td>'}).join('')+'</tr>').join('');
+ el.innerHTML='<div class="card"><div class="bar" style="margin-top:0"><div class="seg" id="wseg">'+RK.map(x=>'<button data-w="'+x[0]+'" '+(avail(x[0])?'':'disabled ')+'class="'+(x[0]===st.win?'on':'')+'">'+x[1]+'</button>').join('')+'</div></div><div class="chartbox" id="cb">'+c.svg+'<div class="tip" id="tip"></div></div><div class="legend">'+legend+'</div></div>'+
+ '<h2>Returns</h2><div class="bar"><div class="seg" id="mseg2"><button data-m="tr" class="'+(mode==='tr'?'on':'')+'">Total return</button><button data-m="px" class="'+(mode==='px'?'on':'')+'">Price return</button></div></div><div class="tw"><table class="sm"><thead><tr><th style="text-align:left">REIT</th>'+RK.map(x=>'<th>'+x[1]+'</th>').join('')+'</tr></thead><tbody>'+rows+'</tbody></table></div><p class="hint">6M and 1Y are the return over the period. 3Y, 5Y and since listing are per year. A dash means not listed that long.</p>';
+ hover(c);
+ el.querySelectorAll('#wseg button').forEach(b=>b.onclick=()=>{st.win=b.dataset.w;cmpUI(el,list,st)});
+ el.querySelectorAll('#mseg2 button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;cmpUI(el,list,st)});
+}
+function cmpPage(syms){
+ const uniq=[...new Set(syms)].filter(s=>REITS.some(x=>x.s===s)).slice(0,6);
+ const list=uniq.map(s=>REITS.find(x=>x.s===s));
+ $('#app').innerHTML='<a class="back" href="#">← All REITs</a><h1>Compare REITs</h1><p class="sub">Pick up to six. Prices as of '+fmtD(LIVE.priceDate)+'.</p><div class="bar">'+REITS.map(x=>'<button class="chip'+(uniq.includes(x.s)?' on':'')+'" data-s="'+x.s+'">'+x.short+'</button>').join('')+'</div>'+(list.length>=2?'<div id="cu"></div>':'<p class="hint">Pick at least two REITs to compare.</p>');
+ document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{const s=b.dataset.s;const n=uniq.includes(s)?uniq.filter(x=>x!==s):uniq.concat(s).slice(0,6);location.hash=n.length?'compare='+n.join(','):''});
+ if(list.length>=2)cmpUI($('#cu'),list,cw);
 }
 function fact(sym){
  const r=REITS.find(x=>x.s===sym);if(!r){location.hash='';return}
@@ -207,34 +239,29 @@ function fact(sym){
  '<h2>Portfolio</h2><div class="card"><p style="margin:0 0 6px"><b>'+p.assets+'</b> · '+p.area+'</p><p class="hint" style="margin:0 0 12px">'+p.note+'</p><div class="two"><div><b>Where the assets are</b>'+mix+'</div><div><b>Last distributions</b><div class="tw" style="margin-top:8px"><table class="sm"><tbody>'+dist+'</tbody></table></div></div></div></div>'+
  '<div class="tw" style="margin-top:12px"><table class="sm"><thead><tr><th style="text-align:left">Asset</th><th style="text-align:left">City</th>'+(hasDet?'<th>Area</th><th>Occupancy</th><th>WALE</th>':'')+'</tr></thead><tbody>'+rowsA+'</tbody></table></div>'+
  '<p class="hint">Source: <a href="'+p.link[1]+'" target="_blank" rel="noopener">'+p.link[0]+'</a>. Occupancy, WALE and LTV as of '+r.as+'.</p>';
- let win='si',cmp=null;
+ let st={win:'si'},cmps=[];
+ const find=s=>REITS.find(x=>x.s===s);
  const rv=(x,k)=>{const q=LIVE.reits[x.s].ret[k];if(!q)return null;const y=per(x,k);const an=(k==='y3'||k==='y5'||k==='si')&&y>=1;return{p:an?ann(q[0],y):q[0],t:an?ann(q[1],y):q[1],tot:q[1],an}};
  const cell=v=>'<td class="'+cl(v)+'">'+f1(v)+'</td>',dash='<td class="na">–</td>';
  const paint=()=>{
-  const two=!!cmp;
-  const avail=w=>w==='si'||(!!rt[w]&&(!two||!!LIVE.reits[cmp.s].ret[w]));
-  if(!avail(win))win='si';
-  const opts='<option value="">None</option>'+REITS.filter(x=>x.s!==r.s).map(x=>'<option value="'+x.s+'"'+(cmp&&cmp.s===x.s?' selected':'')+'>'+x.short+'</option>').join('');
-  let head,body;
-  if(!two){head='<th style="text-align:left">Period</th><th>Price return</th><th>Total return</th><th>Total over the period</th>';
-   body=RK.map(x=>{const v=rv(r,x[0]);return '<tr><td>'+x[1]+(v&&v.an?' · per year':'')+'</td>'+(v?cell(v.p)+cell(v.t)+cell(v.tot):dash+dash+dash)+'</tr>'}).join('')}
-  else{head='<th style="text-align:left">Period</th><th>'+r.short+' price</th><th>'+r.short+' total</th><th>'+cmp.short+' price</th><th>'+cmp.short+' total</th>';
-   body=RK.map(x=>{const a=rv(r,x[0]),b=rv(cmp,x[0]);return '<tr><td>'+x[1]+((a&&a.an)||(b&&b.an)?' · per year':'')+'</td>'+[a,b].map(v=>v?cell(v.p)+cell(v.t):dash+dash).join('')+'</tr>'}).join('')}
-  const c=chart(two?[r,cmp]:[r],win);
-  const legend=two?'<div class="legend"><span><i style="background:var(--tr)"></i>'+r.short+'</span><span><i style="background:var(--acc)"></i>'+cmp.short+'</span><span>Total return, value of ₹100 at the start'+(win==='si'?' ('+fmtD(new Date(c.start).toISOString().slice(0,10))+', when the later one listed)':'')+'</span></div>':'<div class="legend"><span><i style="background:var(--tr)"></i>Total return</span><span><i style="background:var(--px)"></i>Price only</span><span>Value of ₹100 invested at the start</span></div>';
-  $('#dyn').innerHTML='<div class="card"><div class="bar" style="margin-top:0"><div class="seg" id="wseg">'+RK.map(x=>'<button data-w="'+x[0]+'" '+(avail(x[0])?'':'disabled ')+'class="'+(x[0]===win?'on':'')+'">'+x[1]+'</button>').join('')+'</div><label class="hint" style="margin:0 0 0 auto">Compare with <select id="cmp">'+opts+'</select></label></div><div class="chartbox" id="cb">'+c.svg+'<div class="tip" id="tip"></div></div>'+legend+'</div>'+
-  '<h2>Returns</h2><div class="tw"><table class="sm"><thead><tr>'+head+'</tr></thead><tbody>'+body+'</tbody></table></div><p class="hint">Price return counts only the unit price. Total return adds the distributions. 6M and 1Y are the return over the period, 3Y, 5Y and since listing are per year. A dash means not listed that long.</p>';
-  const svg=$('#ch'),cur=$('#cur'),tip=$('#tip');
-  svg.addEventListener('pointermove',e=>{const b=svg.getBoundingClientRect();const x=(e.clientX-b.left)/b.width*c.W;let bi=0,bd=1e9;c.pts.forEach((q,i)=>{const dx=Math.abs(c.X(q.t)-x);if(dx<bd){bd=dx;bi=i}});const q=c.pts[bi];cur.setAttribute('x1',c.X(q.t));cur.setAttribute('x2',c.X(q.t));cur.style.display='';tip.style.display='block';tip.innerHTML=c.tip(q);const px=c.X(q.t)/c.W*b.width;tip.style.left=Math.min(Math.max(px-70,0),b.width-170)+'px';tip.style.top='4px'});
-  svg.addEventListener('pointerleave',()=>{cur.style.display='none';tip.style.display='none'});
-  document.querySelectorAll('#wseg button').forEach(b=>b.onclick=()=>{win=b.dataset.w;paint()});
-  $('#cmp').onchange=e=>{cmp=REITS.find(x=>x.s===e.target.value)||null;paint()};
+  const chips='<div class="bar"><span class="hint" style="margin:0">Compare with</span>'+REITS.filter(x=>x.s!==r.s).map(x=>'<button class="chip'+(cmps.includes(x.s)?' on':'')+'" data-s="'+x.s+'">'+x.short+'</button>').join('')+(cmps.length?'<a class="hint" style="margin:0 0 0 auto" href="#compare='+[r.s].concat(cmps).join(',')+'">Open full comparison →</a>':'')+'</div>';
+  if(cmps.length){$('#dyn').innerHTML=chips+'<div id="cu"></div>';cmpUI($('#cu'),[r].concat(cmps.map(find)),st)}
+  else{
+   const avail=w=>w==='si'||!!rt[w];if(!avail(st.win))st.win='si';
+   const c=chart([r],st.win);
+   const body=RK.map(x=>{const v=rv(r,x[0]);return '<tr><td>'+x[1]+(v&&v.an?' · per year':'')+'</td>'+(v?cell(v.p)+cell(v.t)+cell(v.tot):dash+dash+dash)+'</tr>'}).join('');
+   $('#dyn').innerHTML=chips+'<div class="card"><div class="bar" style="margin-top:0"><div class="seg" id="wseg">'+RK.map(x=>'<button data-w="'+x[0]+'" '+(avail(x[0])?'':'disabled ')+'class="'+(x[0]===st.win?'on':'')+'">'+x[1]+'</button>').join('')+'</div></div><div class="chartbox" id="cb">'+c.svg+'<div class="tip" id="tip"></div></div><div class="legend"><span><i style="background:var(--tr)"></i>Total return</span><span><i style="background:var(--px)"></i>Price only</span><span>Value of ₹100 invested at the start</span></div></div>'+
+   '<h2>Returns</h2><div class="tw"><table class="sm"><thead><tr><th style="text-align:left">Period</th><th>Price return</th><th>Total return</th><th>Total over the period</th></tr></thead><tbody>'+body+'</tbody></table></div><p class="hint">Price return counts only the unit price. Total return adds the distributions. 6M and 1Y are the return over the period, 3Y, 5Y and since listing are per year. A dash means not listed that long.</p>';
+   hover(c);
+   document.querySelectorAll('#wseg button').forEach(b=>b.onclick=()=>{st.win=b.dataset.w;paint()});
+  }
+  document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{const s=b.dataset.s;cmps=cmps.includes(s)?cmps.filter(x=>x!==s):cmps.concat(s).slice(0,5);paint()});
  };
  paint();
 
  window.scrollTo(0,0);
 }
-function route(){if(!LIVE)return;const h=decodeURIComponent(location.hash.slice(1));if(h)fact(h);else list()}
+function route(){if(!LIVE)return;const h=decodeURIComponent(location.hash.slice(1));if(h.startsWith('compare='))cmpPage(h.slice(8).split(','));else if(h)fact(h);else list()}
 window.addEventListener('hashchange',route);
 fetch('live.json?'+Date.now()).then(r=>r.json()).then(j=>{LIVE=j;route()}).catch(()=>{$('#app').innerHTML='<h1>Thefynprint REIT screener</h1><p class="sub">Could not load the latest data. Please refresh.</p>'});
 </script>
