@@ -33,7 +33,7 @@ tbody tr{cursor:pointer}tbody tr:hover td{background:rgba(224,165,38,.10)}
 .pos{color:var(--pos)}.neg{color:var(--neg)}.na{color:var(--mute)}
 .hint{font-size:12.5px;color:var(--mute);margin-top:8px}
 a{color:inherit}
-.back{display:inline-block;margin:0 0 14px;font-size:14px;color:var(--mute);cursor:pointer;text-decoration:underline}
+.back{display:inline-block;margin:0 0 30px;font-size:14px;color:var(--mute);cursor:pointer;text-decoration:underline}
 .fh{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;align-items:flex-end}
 .fh .px{font-size:30px;font-weight:700}
 .tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:16px 0}
@@ -72,8 +72,10 @@ dl{margin:10px 0 0}dt{font-weight:600;margin-top:12px}dd{margin:2px 0 0;color:va
 .btn:disabled{opacity:.4;cursor:not-allowed}
 .dot2{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px}
 .nm input{margin-right:6px}
-.logo{height:56px;width:auto;display:block;margin:0 0 20px}
-.lg{display:inline-block}
+.wrap{position:relative}
+.lg{position:absolute;top:26px;right:18px;display:block;line-height:0}
+.logo{height:44px;width:auto;display:block}
+@media(max-width:720px){.logo{height:32px}.lg{top:22px}}
 @media(prefers-color-scheme:dark){.logo{filter:invert(1) hue-rotate(180deg)}}
 </style>
 </head>
