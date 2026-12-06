@@ -41,6 +41,7 @@ a{color:inherit}
 .tile .l{font-size:12px;color:var(--mute)}
 .tile .v{font-size:22px;font-weight:700;margin:2px 0}
 .tile .p{font-size:13px;color:var(--mute)}
+.sp svg{width:100%;height:auto;display:block}.sp .lg2{display:flex;flex-wrap:wrap;gap:6px 16px;margin:10px 0 0;font-size:13px}.sp .lg2 span{display:inline-flex;align-items:center;gap:6px}.sp .lg2 i{width:11px;height:11px;border-radius:3px;display:inline-block}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
 .chartbox{position:relative}
 button,input,select,svg text{font-family:inherit}
@@ -102,6 +103,7 @@ dl{margin:10px 0 0}dt{font-weight:600;margin-top:12px}dd{margin:2px 0 0;color:va
 <details class="q"><summary>What is msf?</summary><p>Million square feet of leasable area.</p></details>
 <details class="q"><summary>What is MTM?</summary><p>Mark to market potential. How much higher rents could be if leases that are due were reset to today's market rent.</p></details>
 <details class="q"><summary>What is a GCC?</summary><p>Global capability centre, an India office of a multinational company. A high GCC share usually means stable, long tenants.</p></details>
+<details class="q"><summary>What do interest, dividend and repayment of debt mean in a payout?</summary><p>The REIT owns its buildings through property companies and also lends them money. Interest is what those companies pay on the loans. Dividend is profit they pass up. Repayment of debt is loan principal they pay back, which the REIT hands to you. Each REIT reports the three amounts with every quarterly payout, and they add up to the total. They can be taxed differently, so check the statement you receive.</p></details>
 </div>
 </section>
 <section>
@@ -148,7 +150,7 @@ const REITS=[
  list:[["Bagmane World Technology Centre","Bengaluru",98.2,null,"4.5 msf"],["Bagmane Constellation Business Park","Bengaluru",100,null,"5.0 msf"],["Bagmane Tech Park","Bengaluru",98.7,null,"4.4 msf"],["Bagmane Cosmos Business Park","Bengaluru",94.2,null,"3.6 msf"],["Luxor, Bagmane Capital Tech Park","Bengaluru",100,null,"1.0 msf"],["Bagmane Rio Business Park","Bengaluru",100,null,"1.1 msf"]],
  link:["Bagmane investors","https://www.bagmanereit.com/investors/"]}}
 ];
-let LIVE=null,mode='tr',sortKey='si',asc=false,cmpMode=false,sel=[];const PAL=['#3b6fd4','#e0a526','#0b9a63','#d4483b','#8a5fd0','#17a2b8'];
+let LIVE=null,SPLIT=null,smode='abs',mode='tr',sortKey='si',asc=false,cmpMode=false,sel=[];const PAL=['#3b6fd4','#e0a526','#0b9a63','#d4483b','#8a5fd0','#17a2b8'];
 const $=s=>document.querySelector(s);
 const f1=v=>v==null?'–':(v>0?'+':'')+v.toFixed(1)+'%';
 const cl=v=>v==null?'na':(v>=0?'pos':'neg');
@@ -228,9 +230,33 @@ function cmpPage(syms){
  document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{const s=b.dataset.s;const n=uniq.includes(s)?uniq.filter(x=>x!==s):uniq.concat(s).slice(0,6);location.hash=n.length?'compare='+n.join(','):''});
  if(list.length>=2)cmpUI($('#cu'),list,cw);
 }
+const SPC=[['Dividend','#0b9a63',3],['Interest','#3b6fd4',1],['Repayment of debt','#e0a526',2],['Other income','#8a8f9c',4]];
+function splitSVG(sym,pct){
+ const q=SPLIT.reits[sym].q,W=520,H=250,pl=36,pr=10,pt=24,pb=28,tot=r=>r[1]+r[2]+r[3]+r[4];
+ const mx=pct?100:Math.max(...q.map(tot));let step;{const raw=mx/4,m=Math.pow(10,Math.floor(Math.log10(raw)));step=[1,2,2.5,5,10].map(k=>k*m).find(s=>s>=raw)}
+ const top=pct?100:Math.ceil(mx/step)*step,iw=W-pl-pr,ih=H-pt-pb,bw=iw/q.length,w=Math.min(54,bw*0.62);
+ const Y=v=>pt+ih-v/top*ih;let s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Quarterly split of distributions">';
+ for(let v=0;v<=top+1e-9;v+=pct?25:step){s+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" style="stroke:var(--line)"/><text x="'+(pl-6)+'" y="'+(Y(v)+4)+'" text-anchor="end" font-size="13" style="fill:var(--mute)">'+(pct?v+'%':(step<1?v.toFixed(1):v))+'</text>'}
+ q.forEach((r,i)=>{const T=tot(r),x=pl+bw*i+(bw-w)/2;let acc=0;
+  SPC.forEach(c=>{const v=r[c[2]];if(v<=0)return;const h=pct?v/T*100:v,y0=Y(acc),y1=Y(acc+h);acc+=h;
+   s+='<rect x="'+x+'" y="'+y1+'" width="'+w+'" height="'+Math.max(0,y0-y1)+'" fill="'+c[1]+'"><title>'+r[0]+' · '+c[0]+' ₹'+v.toFixed(2)+' ('+Math.round(v/T*100)+'%)</title></rect>'});
+  s+='<text x="'+(x+w/2)+'" y="'+(H-9)+'" text-anchor="middle" font-size="13" style="fill:var(--mute)">'+r[0]+'</text>';
+  if(!pct)s+='<text x="'+(x+w/2)+'" y="'+(Y(T)-5)+'" text-anchor="middle" font-size="13" font-weight="600" style="fill:var(--ink)">'+T.toFixed(2)+'</text>'});
+ return s+'</svg>'}
+function splitSec(sym){
+ if(!SPLIT||!SPLIT.reits[sym])return '';
+ const q=SPLIT.reits[sym].q,last=q[q.length-1],T=last[1]+last[2]+last[3]+last[4],ap=(SPLIT.approx&&SPLIT.approx[sym]||[]).includes(last[0]);
+ const parts=SPC.map(c=>[c[0],last[c[2]]/T*100]).filter(x=>x[1]>=0.5).sort((a,b)=>b[1]-a[1]).map(x=>Math.round(x[1])+'% '+x[0].toLowerCase());
+ return '<h2>How each payout is split</h2><div class="card sp"><div class="bar" style="margin:0 0 6px"><div class="seg" id="sseg"><button data-m="abs" class="'+(smode==='abs'?'on':'')+'">₹ per unit</button><button data-m="pct" class="'+(smode==='pct'?'on':'')+'">Share of payout</button></div></div><div id="spc">'+splitSVG(sym,smode==='pct')+'</div>'+
+ '<div class="lg2">'+SPC.map(c=>'<span><i style="background:'+c[1]+'"></i>'+c[0]+'</span>').join('')+'</div>'+
+ '<p class="hint" style="margin:10px 0 0">Latest, '+last[0]+': '+parts.join(', ')+'.'+(ap?' The '+last[0]+' figures are rounded from the REIT\'s results slide.':'')+'</p></div>'+
+ '<p class="hint">Each bar is one quarter\'s payout, split the way the REIT reported it. Repayment of debt is cash from the loans the REIT gave its property companies, passed on to unitholders. Interest, dividend and repayment of debt can be taxed differently. '+(sym==='BIRET'?'For Brookfield, other income is interest on fixed deposits and gains on mutual funds. ':'')+'The split is updated every quarter, when the REIT declares its payout (latest '+last[0]+').</p>'}
+function bindSplit(sym){
+ document.querySelectorAll('#sseg button').forEach(b=>b.onclick=()=>{smode=b.dataset.m;document.querySelectorAll('#sseg button').forEach(x=>x.classList.toggle('on',x===b));$('#spc').innerHTML=splitSVG(sym,smode==='pct')})}
 function fact(sym){
  const r=REITS.find(x=>x.s===sym);if(!r){location.hash='';return}
  const L=LIVE.reits[sym],p=r.pf,rt=L.ret;
+ const listed=new Date(r.listed+'T00:00:00Z');const lastD=new Date(LIVE.priceDate+'T00:00:00Z');
   const tiles=RK.map(x=>{const k=x[0],v=rt[k];const y=per(r,k);const an=(k==='y3'||k==='y5'||k==='si')&&y>=1;const g=i=>an?ann(v[i],y):v[i];const lab=x[1]+(an?' · per year':'');return '<div class="tile"><div class="l">'+lab+'</div>'+(v?'<div class="v '+cl(g(1))+'">'+f1(g(1))+'</div><div class="p">Price only '+f1(g(0))+(an?'<br>Total over the period '+f1(v[1]):'')+'</div>':'<div class="v na">–</div><div class="p">Not listed that long</div>')+'</div>'}).join('');
  const ys=L.yld==null?'<span class="na">–</span>':L.yld.toFixed(2)+'%';
  const mix=p.cities.some(c=>c[1]!=null)?'<div class="mix">'+p.cities.map(c=>'<div class="r"><span class="n">'+c[0]+'</span><span class="b" style="width:'+(c[1]*2)+'px"></span><span>'+c[1]+'%</span></div>').join('')+'</div><p class="hint">Share of asset value or gross asset value as reported.</p>':'<p class="hint">Cities: '+p.cities.map(c=>c[0]).join(', ')+'. A city split is not published on the website.</p>';
@@ -242,7 +268,7 @@ function fact(sym){
  '<div id="dyn"></div>'+
  '<h2>Key numbers</h2><div class="card stats"><div class="stat"><div class="l">Yield, last 12 months</div><div class="v">'+ys+'</div></div><div class="stat"><div class="l">Paid in last 12 months</div><div class="v">₹ '+L.ttm.toFixed(2)+'</div></div><div class="stat"><div class="l">Paid since listing</div><div class="v">₹ '+L.sumDist.toFixed(2)+'</div></div><div class="stat"><div class="l">Max drawdown</div><div class="v neg">'+L.mdd.toFixed(1)+'%</div></div><div class="stat"><div class="l">Volatility, 1 year</div><div class="v">'+L.vol.toFixed(1)+'%</div></div><div class="stat"><div class="l">Occupancy'+(r.fl?' †':'')+'</div><div class="v">'+r.occ+'%</div></div><div class="stat"><div class="l">WALE'+(r.fl?' †':'')+'</div><div class="v">'+r.wale+' yrs</div></div><div class="stat"><div class="l">LTV'+(r.fl?' †':'')+'</div><div class="v">'+r.ltv+'%</div></div></div>'+
  '<p class="hint">Yield is the last 12 months of distributions divided by today\'s price. It looks back and moves with the price.</p>'+
- '<h2>Portfolio</h2><div class="card"><p style="margin:0 0 6px"><b>'+p.assets+'</b> · '+p.area+'</p><p class="hint" style="margin:0 0 12px">'+p.note+'</p><div class="two"><div><b>Where the assets are</b>'+mix+'</div><div><b>Last distributions</b><div class="tw" style="margin-top:8px"><table class="sm"><tbody>'+dist+'</tbody></table></div></div></div></div>'+
+ splitSec(r.s)+'<h2>Portfolio</h2><div class="card"><p style="margin:0 0 6px"><b>'+p.assets+'</b> · '+p.area+'</p><p class="hint" style="margin:0 0 12px">'+p.note+'</p><div class="two"><div><b>Where the assets are</b>'+mix+'</div><div><b>Last distributions</b><div class="tw" style="margin-top:8px"><table class="sm"><tbody>'+dist+'</tbody></table></div></div></div></div>'+
  '<div class="tw" style="margin-top:12px"><table class="sm"><thead><tr><th style="text-align:left">Asset</th><th style="text-align:left">City</th>'+(hasDet?'<th>Area</th><th>Occupancy</th><th>WALE</th>':'')+'</tr></thead><tbody>'+rowsA+'</tbody></table></div>'+
  '<p class="hint">Source: <a href="'+p.link[1]+'" target="_blank" rel="noopener">'+p.link[0]+'</a>. Occupancy, WALE and LTV as of '+r.as+'.</p>';
  let st={win:'si'},cmps=[];
@@ -264,12 +290,13 @@ function fact(sym){
   document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{const s=b.dataset.s;cmps=cmps.includes(s)?cmps.filter(x=>x!==s):cmps.concat(s).slice(0,5);paint()});
  };
  paint();
+ bindSplit(r.s);
 
  window.scrollTo(0,0);
 }
 function route(){if(!LIVE)return;const h=decodeURIComponent(location.hash.slice(1));if(h.startsWith('compare='))cmpPage(h.slice(8).split(','));else if(h)fact(h);else list()}
 window.addEventListener('hashchange',route);
-fetch('live.json?'+Date.now()).then(r=>r.json()).then(j=>{LIVE=j;route()}).catch(()=>{$('#app').innerHTML='<h1>REIT screener</h1><p class="sub">Could not load the latest data. Please refresh.</p>'});
+Promise.all([fetch('live.json?'+Date.now()).then(r=>r.json()),fetch('split.json?'+Date.now()).then(r=>r.json()).catch(()=>null)]).then(a=>{LIVE=a[0];SPLIT=a[1];route()}).catch(()=>{$('#app').innerHTML='<h1>REIT screener</h1><p class="sub">Could not load the latest data. Please refresh.</p>'});
 </script>
 </body>
 </html>
